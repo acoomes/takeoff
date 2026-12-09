@@ -399,13 +399,13 @@ function playFinale() {
   h += '</ol><div class="fin-final"><div class="fin-fk">Final state</div><h2>' + esc(F.title) + '</h2><p>' + esc(F.final) + '</p></div>' +
     '<div class="fin-acts"><button type="button" class="primary" id="fin-go">See the debrief</button><button type="button" class="lnk" id="fin-all">Show all</button></div>' +
     (seenAfter ? '<p class="fin-note">Entries after ' + esc(F.endD) + ' sketch how this ending plays out in the model. They are not a forecast.</p>' : '') + '</div>';
-  el.innerHTML = h; el.classList.add('show'); el.onclick = null; document.body.classList.add('fin-on');
+  rememberFocus(); el.innerHTML = h; el.classList.add('show'); el.onclick = null; document.body.classList.add('fin-on'); focusInto(el, rm ? '#fin-go' : '#fin-all');
   requestAnimationFrame(function () { var cv = $('finchart'); if (cv) drawChart(cv, true); });
   var items = [].slice.call(el.querySelectorAll('.fin-b, .fin-sep')), finalEl = el.querySelector('.fin-final'), acts = el.querySelector('.fin-acts'), i = 0;
-  function revealAll() { if (finTimer) { clearTimeout(finTimer); finTimer = null; } items.forEach(function (x) { x.classList.add('in'); }); finalEl.classList.add('in'); acts.classList.add('done'); }
+  function revealAll() { if (finTimer) { clearTimeout(finTimer); finTimer = null; } var hadF = document.activeElement && document.activeElement.id === 'fin-all'; items.forEach(function (x) { x.classList.add('in'); }); finalEl.classList.add('in'); acts.classList.add('done'); if (hadF && $('fin-go')) $('fin-go').focus({ preventScroll: true }); }
   function next() {
     if (i < items.length) { var it = items[i++]; it.classList.add('in'); finTimer = setTimeout(next, it.classList.contains('fin-sep') ? 700 : 2100); return; }
-    finalEl.classList.add('in'); acts.classList.add('done'); finTimer = null;
+    finalEl.classList.add('in'); acts.classList.add('done'); finTimer = null; if (document.activeElement && document.activeElement.id === 'fin-all' && $('fin-go')) $('fin-go').focus({ preventScroll: true });
   }
   if (rm) revealAll(); else next();
   $('fin-all').onclick = revealAll;
@@ -532,10 +532,40 @@ function renderCoach() {
 function finishCoach() { ui.coach = COACH.length; addNote('ml'); renderCoach(); renderInbox(true); save(); }
 
 // ------------------------------------------------------------ modals
-function openModal(html, cls) { var m = $('modal'); m.className = 'card ' + (cls || ''); m.innerHTML = html; $('veil').classList.add('show'); document.body.classList.add('modal-on'); modal = true; m.scrollTop = 0; syncModalHead(); }
+// v18.2: dialogs take focus, keep Tab inside, and hand focus back to whatever opened them.
+var FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+var modalReturn = null;
+function topLayer() {
+  var q = ['#endseq.show', '#endbeat.show', '#veil.show'];
+  for (var i = 0; i < q.length; i++) { var e = document.querySelector(q[i]); if (e) return e.id === 'veil' ? $('modal') : e; }
+  return null;
+}
+function focusables(root) { return [].filter.call(root.querySelectorAll(FOCUSABLE), function (e) { if (e.closest('[hidden]') || e.closest('[inert]')) return false; var d = e.closest('details'); if (d && !d.open && e.tagName !== 'SUMMARY' && !e.closest('summary')) return false; var r = e.getClientRects(); return r.length && getComputedStyle(e).visibility !== 'hidden'; }); }
+function focusInto(root, pref) {
+  if (!root) return;
+  var f = (pref && root.querySelector(pref)) || focusables(root)[0];
+  if (!f) { root.setAttribute('tabindex', '-1'); f = root; }
+  try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); }
+}
+function rememberFocus() { var a = document.activeElement; if (a && a !== document.body && !(topLayer() && topLayer().contains(a))) modalReturn = a; }
+function restoreFocus() {
+  var a = modalReturn; modalReturn = null;
+  if (a && document.contains(a) && a.getClientRects().length && !a.disabled) { try { a.focus({ preventScroll: true }); } catch (e) { a.focus(); } return; }
+  var m = $('menu'); if (m && m.getClientRects().length) m.focus({ preventScroll: true });
+}
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Tab') return;
+  var L = topLayer(); if (!L) return;
+  var f = focusables(L); if (!f.length) { e.preventDefault(); focusInto(L); return; }
+  var first = f[0], last = f[f.length - 1], a = document.activeElement;
+  if (!L.contains(a)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); return; }
+  if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+});
+function openModal(html, cls) { var m = $('modal'); m.className = 'card ' + (cls || ''); m.innerHTML = html; if (!modal) rememberFocus(); $('veil').classList.add('show'); document.body.classList.add('modal-on'); modal = true; m.scrollTop = 0; syncModalHead(); m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); var hh = m.querySelector('h2, h3'); if (hh) { if (!hh.id) hh.id = 'modal-h'; m.setAttribute('aria-labelledby', hh.id); } else m.removeAttribute('aria-labelledby'); focusInto(m, '.menu-x, [data-act=close]'); }
 // sticky search sits just under the sticky modal header, whatever height the header wraps to
 function syncModalHead() { var m = $('modal'), hd = m && m.querySelector('.menu-head'); if (m) m.style.setProperty('--mh', hd ? hd.offsetHeight + 'px' : '0px'); }
-function closeModal() { $('veil').classList.remove('show'); document.body.classList.remove('modal-on'); modal = null; $('modal').innerHTML = ''; }
+function closeModal() { var was = modal; $('veil').classList.remove('show'); document.body.classList.remove('modal-on'); modal = null; $('modal').innerHTML = ''; if (was && !topLayer()) restoreFocus(); }
 function modsHtml() {
   var cur = (s && s.mods && s.mods.doctrine) || 'startup';
   var h = '<div class="kick" style="margin-top:8px">Lab</div><div class="docs">';
@@ -972,10 +1002,10 @@ if (DEV) { var seg = $('speed'); [50, 200].forEach(function (v) { var b = docume
 var ERA_COL = ['#8db4ff', '#8db4ff', '#9fc3ff', '#b9a6ff', '#e0a85a', '#e2706c'];
 function renderTop() {
   $('date').textContent = S.dateStr(s.t);
-  var ei = S.eraOf(s.L); var eraShort = { ml: 'ML', nn: 'Nets', llm: 'LLMs', agents: 'Agents', agi: 'AGI', asi: 'ASI' }; $('era').textContent = eraShort[S.ERAS[ei].id] || S.ERAS[ei].name;
-  $('pause').textContent = paused ? '▶' : '❚❚'; $('pause').classList.toggle('on', paused);
-  [].forEach.call($('speed').children, function (b) { b.classList.toggle('on', +b.dataset.s === speed); });
-  $('snd').innerHTML = snd.on ? '♪<span class="lb"> on</span>' : '♪<span class="lb"> off</span>'; $('snd').style.opacity = snd.on ? 1 : 0.7; $('snd').classList.toggle('on', snd.on);
+  var ei = S.eraOf(s.L); var eraShort = { ml: 'ML', nn: 'Nets', llm: 'LLMs', agents: 'Agents', agi: 'AGI', asi: 'ASI' }; var eTxt = eraShort[S.ERAS[ei].id] || S.ERAS[ei].name; if ($('era').textContent !== eTxt) { $('era').textContent = eTxt; fitTop(); }
+  $('pause').textContent = paused ? '▶' : '❚❚'; $('pause').classList.toggle('on', paused); $('pause').setAttribute('aria-pressed', paused ? 'true' : 'false');
+  [].forEach.call($('speed').children, function (b) { var on = +b.dataset.s === speed; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', 'Speed ' + b.dataset.s + '×'); });
+  $('snd').innerHTML = snd.on ? '<span aria-hidden="true">♪</span><span class="lb"> on</span>' : '<span aria-hidden="true">♪</span><span class="lb"> off</span>'; $('snd').setAttribute('aria-pressed', snd.on ? 'true' : 'false'); $('snd').setAttribute('aria-label', snd.on ? 'Sound on' : 'Sound off'); $('snd').style.opacity = snd.on ? 1 : 0.7; $('snd').classList.toggle('on', snd.on);
   var n = s.inbox.length; $('ibadge').textContent = n + (n === 1 ? ' decision' : ' decisions'); $('ibadge').classList.toggle('show', n > 0 && !s.ended); $('hdr').classList.toggle('has-inbox', n > 0 && !s.ended);
   var nc = $('navcnt'); if (nc) { nc.textContent = n; nc.classList.toggle('show', n > 0 && !s.ended); }
   applyFolds();
@@ -986,6 +1016,7 @@ function showTab(tab) {
   document.body.setAttribute('data-tab', tab);
   if ($('nav')) [].forEach.call($('nav').querySelectorAll('[data-tab]'), function (b) { b.classList.toggle('on', b.dataset.tab === tab); });
   if (tab === 'world') setTimeout(function () { drawChart($('chart')); }, 40);
+  syncScrollPad();
 }
 function applyFolds() {
   ui.folded = ui.folded || {};
@@ -1115,7 +1146,31 @@ function termHits(left, top, w, h, boxes) {
   }
   return false;
 }
+// v18.2: keep the explainer inside the visible area, clear of the notch and the home indicator
+function safeInsets() {
+  var p = $('sa-probe'); if (!p) { p = document.createElement('div'); p.id = 'sa-probe'; p.setAttribute('aria-hidden', 'true');  document.body.appendChild(p); }
+  var c = getComputedStyle(p); return { t: parseFloat(c.paddingTop) || 0, r: parseFloat(c.paddingRight) || 0, b: parseFloat(c.paddingBottom) || 0, l: parseFloat(c.paddingLeft) || 0 };
+}
+var placeAgain = 0;
 function placeTerm(anchor) {
+  placeTerm1(anchor);
+  // settle: content and scroll can still shift by a frame, so place once more after paint
+  if (!placeAgain) placeAgain = requestAnimationFrame(function () { placeAgain = 0; if (ui && ui.termOpen && ui.termAnchor === anchor) placeTerm1(anchor); });
+}
+function placeTerm1(anchor) {
+  placeTerm0(anchor);
+  var el = $('termpop'); if (!el || el.hidden) return;
+  var I = safeInsets(), pad = 8, vh = window.innerHeight, vw = document.documentElement.clientWidth;
+  var lo = I.t + pad, hi = vh - I.b - pad;
+  el.style.maxHeight = Math.max(120, hi - lo) + 'px';
+  var r = el.getBoundingClientRect();
+  if (r.bottom > hi) el.style.top = Math.round(Math.max(lo, hi - r.height)) + 'px';
+  else if (r.top < lo) el.style.top = Math.round(lo) + 'px';
+  r = el.getBoundingClientRect();
+  if (r.right > vw - I.r - pad) el.style.left = Math.round(Math.max(I.l + pad, vw - I.r - pad - r.width)) + 'px';
+  if (r.left < I.l + pad - 0.5) el.style.left = Math.round(I.l + pad) + 'px';
+}
+function placeTerm0(anchor) {
   var el = $('termpop'); if (!el || el.hidden || !anchor) return;
   var pad = 8, phone = window.innerWidth <= 760;
   var vw = window.innerWidth, vh = window.innerHeight;
@@ -1163,17 +1218,31 @@ function openTerm(id, anchor) {
   var el = $('termpop'); if (!el || !TERMS[id]) return;
   if (el.parentNode !== document.body) document.body.appendChild(el);
   if (ui.termOpen === id && !el.hidden) return closeTerm();
-  ui.termOpen = id; ui.termAnchor = anchor; fillTerm(id); el.hidden = false;
+  ui.termOpen = id; ui.termAnchor = anchor; fillTerm(id); el.hidden = false; termY = window.scrollY;
+  if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', 'Explainer');
   placeTerm(anchor);
 }
-function closeTerm() { var el = $('termpop'); if (el) el.hidden = true; if (ui) { ui.termOpen = null; ui.termAnchor = null; } }
+var termY = 0;
+function closeTerm(refocus) { var el = $('termpop'), a = ui && ui.termAnchor, was = el && !el.hidden; if (el) el.hidden = true; if (ui) { ui.termOpen = null; ui.termAnchor = null; } if (refocus && was && a && document.contains(a)) { try { a.focus({ preventScroll: true }); } catch (e) {} } }
 document.addEventListener('click', function (e) {
   var a = e.target.closest && e.target.closest('[data-term]');
   if (a) { e.preventDefault(); openTerm(a.getAttribute('data-term'), a); return; }
   if (!(e.target.closest && e.target.closest('#termpop'))) closeTerm();
 });
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeTerm(); });
-window.addEventListener('scroll', function () { if (ui && ui.termOpen) closeTerm(); }, { passive: true });
+// iOS sends no click for taps on plain text or empty space, so close the explainer on the pointer press too
+document.addEventListener('pointerdown', function (e) {
+  if (!ui || !ui.termOpen || !e.target.closest) return;
+  if (e.target.closest('#termpop') || e.target.closest('[data-term]')) return;
+  closeTerm();
+}, true);
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeTerm(true); });
+// v18.2: div-based buttons (tiles, takeoff rows, the inbox badge) answer Enter and Space like real buttons
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  var b = e.target; if (!b || !b.matches || !b.matches('[role=button]:not(button):not(a)')) return;
+  e.preventDefault(); b.click();
+});
+window.addEventListener('scroll', function () { if (ui && ui.termOpen && Math.abs(window.scrollY - termY) > 24) closeTerm(); }, { passive: true });
 window.addEventListener('resize', function () { if (ui && ui.termOpen && ui.termAnchor) placeTerm(ui.termAnchor); });
 var briefQ = [];
 function jit(id) {
@@ -1652,7 +1721,7 @@ function renderTakeoff() {
   var tb = S.testBar(s), mx = Math.max(2, sl * 2.2, g + u + 0.3, tb.bar * 1.6);
   function pc(v) { return Math.max(0, Math.min(100, v / mx * 100)); }
   function row(k, val, bar, note, cls, term) {
-    return '<div class="to-row ' + (cls || '') + '"><div class="to-k"' + (term ? ' data-term="' + term + '"' : '') + '>' + k + '</div><div class="to-v num">' + val + '</div><div class="to-bar">' + bar + '</div><div class="to-n">' + note + '</div></div>';
+    return '<div class="to-row ' + (cls || '') + '"' + (term ? ' data-term="' + term + '" role="button" tabindex="0"' : '') + '><div class="to-k">' + k + '</div><div class="to-v num">' + val + '</div><div class="to-bar">' + bar + '</div><div class="to-n">' + note + '</div></div>';
   }
   h += '<div class="to-rows">';
   if (s.flags.controlLost) {
@@ -1665,7 +1734,7 @@ function renderTakeoff() {
   var lo = Math.max(0, g - u), hi = g + u, pass = hi <= tb.bar ? 'likely to pass' : lo > tb.bar ? 'likely to fail' : 'could go either way';
   h += row(s.flags.controlLost ? 'True-gap test (taken)' : 'True-gap test at loss of control', '≤ ' + tb.bar.toFixed(2), '<span class="to-track test"><i style="left:' + pc(lo) + '%;width:' + Math.max(1.5, pc(hi) - pc(lo)) + '%"></i><s style="left:' + pc(tb.bar) + '%"></s></span>', s.flags.controlLost ? 'Already decided; revealed when the run ends.' : 'your estimate of the true gap: ' + lo.toFixed(2) + '–' + hi.toFixed(2) + ' · ' + pass + (tb.bar < 0.78 ? ' · more safety programs loosen it to ≤ ' + (tb.depth >= 3 ? '0.78' : '0.70') : ''), s.flags.controlLost ? '' : hi <= tb.bar ? 'ok' : lo > tb.bar ? 'bad' : 'warn', 'gap');
   var R = S.sevRange(s), worst = R.tiers[R.tiers.length - 1];
-  h += '<div class="to-row to-stake w-' + worst + '"><div class="to-k" data-term="severity">' + (s.flags.controlLost ? 'At stake (decided)' : 'If control were lost now') + '</div><div class="to-v">' + (worst === 'pass' ? 'likely passes' : 'up to ' + worst) + '</div><div class="to-bar">' + sevScale(R, 'mini') + '</div><div class="to-n">your estimate spans ' + esc(tierSpan(R)) + ' · past a true gap of ' + R.severe.toFixed(2) + ', people do not survive</div></div>';
+  h += '<div class="to-row to-stake w-' + worst + '" data-term="severity" role="button" tabindex="0"><div class="to-k">' + (s.flags.controlLost ? 'At stake (decided)' : 'If control were lost now') + '</div><div class="to-v">' + (worst === 'pass' ? 'likely passes' : 'up to ' + worst) + '</div><div class="to-bar">' + sevScale(R, 'mini') + '</div><div class="to-n">your estimate spans ' + esc(tierSpan(R)) + ' · past a true gap of ' + R.severe.toFixed(2) + ', people do not survive</div></div>';
   h += row('AI research labor', (am >= 10 ? Math.round(am) : am.toFixed(1)) + '×', '', 'your staff\'s output, added by AI' + (s.flags.sandboxed ? ' · sandboxed' : ''), '');
   h += '</div>';
   var chips = [];
@@ -1825,6 +1894,15 @@ function applyPhase() {
   if (!tk) applyPhase.tk = false; if (!s.flags.controlLost) applyPhase.lo = false;
 }
 function shiftCue(c) { var bd = document.body; bd.classList.remove(c); void bd.offsetWidth; bd.classList.add(c); setTimeout(function () { bd.classList.remove(c); }, 2600); }
+// v18.2: on phones, when large text leaves no room for both the era pill and the date, drop the pill (the era track below shows the era)
+function fitTop() {
+  var top = $('top'), e = $('era'), d = $('date'); if (!top || !e || !d) return;
+  top.classList.remove('tight');
+  if (getComputedStyle(e).display === 'none') return;
+  var er = e.getBoundingClientRect(), dr = d.getBoundingClientRect();
+  if (er.width && dr.left < er.right + 4) top.classList.add('tight');
+}
+window.addEventListener('resize', fitTop);
 function syncScrollPad() {
   var chrome = $('chrome');
   var sticks = chrome && /sticky|fixed/.test(getComputedStyle(chrome).position);
@@ -1841,6 +1919,13 @@ function syncScrollPad() {
   document.documentElement.style.scrollPaddingTop = top + 'px';
   document.documentElement.style.setProperty('--chromeH', top + 'px');
   document.documentElement.style.scrollPaddingBottom = bottom + 'px';
+  // v18.2: the page always ends above the fixed bars (dock, tabs, ticker), whatever height they wrap to
+  var wrap = $('wrap');
+  if (wrap) {
+    wrap.style.paddingBottom = '';
+    var have = parseFloat(getComputedStyle(wrap).paddingBottom) || 0, need = bottom + 12;
+    if (have < need) wrap.style.paddingBottom = Math.ceil(need) + 'px';
+  }
 }
 function renderEndWatch() {
   var el = $('endwatch'); if (!el) return;
@@ -1858,7 +1943,7 @@ function renderEndWatch() {
 var endBeatOpen = false;
 function closeEndBeat() {
   endBeatOpen = false;
-  var el = $('endbeat'); if (el) { el.hidden = true; el.classList.remove('show'); }
+  var el = $('endbeat'); if (el) { var had = el.classList.contains('show'); el.hidden = true; el.classList.remove('show'); document.body.classList.remove('eb-on'); if (had && !topLayer()) restoreFocus(); }
 }
 function showEndBeat() {
   var el = $('endbeat');
@@ -1889,7 +1974,9 @@ function showEndBeat() {
     acts.innerHTML = '<button type="button" class="primary" data-eb="debrief">See the debrief</button>';
   }
   el.hidden = false;
-  el.classList.add('show');
+  rememberFocus();
+  el.classList.add('show'); document.body.classList.add('eb-on');
+  focusInto(el, '#eb-acts button');
 }
 function finalizeEnd() {
   if (!s.ended) {
@@ -1924,7 +2011,8 @@ function liftAndPlay() {
   save();
 }
 
-function renderAll(force) { if (force) { tw.money = s.money; tw.R = s.R; tw.K = s.K; tw.L = s.L; tw.S = s.S; } syncScrollPad(); applyPhase(); renderTop(); renderEraTrack(); renderLab(); renderStatus(); renderTakeoff(); renderAgents(); renderTiles(); renderRivals(); renderLabor(); renderInbox(force); renderProjects(force); renderNews(); syncDetailsAria(); renderCoach(); renderEndWatch(); renderLostCard(); renderLostStrip(); if (force || !s.hist.length || s.hist[s.hist.length - 1].m !== lastChartM) { lastChartM = s.hist.length ? s.hist[s.hist.length - 1].m : -1; drawChart($('chart'), false, !!force); } }
+var padRaf = 0;
+function renderAll(force) { if (force) { tw.money = s.money; tw.R = s.R; tw.K = s.K; tw.L = s.L; tw.S = s.S; } syncScrollPad(); applyPhase(); renderTop(); renderEraTrack(); renderLab(); renderStatus(); renderTakeoff(); renderAgents(); renderTiles(); renderRivals(); renderLabor(); renderInbox(force); renderProjects(force); renderNews(); syncDetailsAria(); renderCoach(); renderEndWatch(); renderLostCard(); renderLostStrip(); if (force || !s.hist.length || s.hist[s.hist.length - 1].m !== lastChartM) { lastChartM = s.hist.length ? s.hist[s.hist.length - 1].m : -1; drawChart($('chart'), false, !!force); } if (!padRaf) padRaf = requestAnimationFrame(function () { padRaf = 0; syncScrollPad(); }); }
 
 // ------------------------------------------------------------ chart
 function drawChart(cv, final, snap) {
@@ -2219,7 +2307,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 window.addEventListener('resize', function () { syncScrollPad(); drawChart($('chart')); });
-if (window.ResizeObserver && $('chrome')) { try { new ResizeObserver(function () { syncScrollPad(); }).observe($('chrome')); } catch (e) {} }
+if (window.ResizeObserver && $('chrome')) { try { var roPad = new ResizeObserver(function () { syncScrollPad(); }); ['chrome', 'dock', 'nav', 'ticker'].forEach(function (id) { if ($(id)) roPad.observe($(id)); }); } catch (e) {} }
 if (window.ResizeObserver && $('chartbox')) { try { var cbW = 0, cbH = 0, box = $('chartbox'); new ResizeObserver(function () { var w = box.clientWidth, h = box.clientHeight; if (w && h && (w !== cbW || h !== cbH)) { cbW = w; cbH = h; if (typeof s !== 'undefined' && s && $('chart')) drawChart($('chart'), false, true); } }).observe(box); } catch (e) {} }
 window.addEventListener('orientationchange', function () { setTimeout(function () { syncScrollPad(); drawChart($('chart')); if (modal) syncModalHead(); }, 250); });
 window.addEventListener('pagehide', save);
@@ -2247,6 +2335,6 @@ if ($('endbeat')) $('endbeat').addEventListener('click', function (ev) {
   else if (a === 'extend') extendAndPlay();
   else if (a === 'lift') liftAndPlay();
 });
-window.__takeoff = { chartInfo: function () { var cv = $('chart'); return cv && cv._info; }, get s() { return s; }, set s(v) { s = v; }, S: S, newRun: newRun, renderAll: renderAll, jit: jit, get modal() { return modal; }, ui: function () { return ui; }, opts: opts, setPaused: function (v) { paused = v; renderTop(); }, setSpeed: function (v) { speed = v; renderTop(); }, get paused() { return paused; }, showTab: showTab, hideLanding: hideLanding, showLanding: showLanding, showAssumptions: showAssumptions, showEnd: showEnd, showEndBeat: showEndBeat, finalizeEnd: finalizeEnd, playFinale: playFinale, finaleScript: finaleScript, endgame: endgame, applyEndMode: applyEndMode, showMenu: showMenu };
+window.__takeoff = { chartInfo: function () { var cv = $('chart'); return cv && cv._info; }, get s() { return s; }, set s(v) { s = v; }, S: S, newRun: newRun, renderAll: renderAll, jit: jit, get modal() { return modal; }, ui: function () { return ui; }, opts: opts, setPaused: function (v) { paused = v; renderTop(); }, setSpeed: function (v) { speed = v; renderTop(); }, get paused() { return paused; }, showTab: showTab, hideLanding: hideLanding, showLanding: showLanding, showAssumptions: showAssumptions, showEnd: showEnd, showEndBeat: showEndBeat, finalizeEnd: finalizeEnd, playFinale: playFinale, finaleScript: finaleScript, endgame: endgame, applyEndMode: applyEndMode, showMenu: showMenu, toast: toast };
 requestAnimationFrame(frame);
 })();

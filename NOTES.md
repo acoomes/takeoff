@@ -1,3 +1,37 @@
+# Takeoff — notes (v18.2)
+
+A mobile and accessibility pass, from Andrew's Dec 8 ask: nothing outside the display, nothing that looks wrong, and every control reachable. Backup is `airace-v181-backup`. `sim.js` is byte-identical to v18.1 and the odds are unchanged; only `index.html` and `game.js` changed.
+
+**How it was checked.** Beyond the 29-viewport audit, there is a new device matrix (`audit182-all.sh`, 30 profiles): iPhone SE / 13 mini / 13 / 15 / 15 Pro Max, Pixel 7, Galaxy S8, iPad Mini and iPad Pro, portrait and landscape, in WebKit and Chromium, plus a notch and home-bar simulation, a shrunken viewport for a dynamic browser toolbar, 130% large text, and 320 and 430 wide. Stricter detectors run in every state: anything past the viewport edge, clipped or overlapping text, content under the notch or home bar, text under 12px, touch targets under 44px, controls that cannot be scrolled to, and last items hidden under the bottom bars. `a11y-v182.js` adds axe-core, a keyboard walk, focus traps, aria states, reduced motion and a check that every desktop control exists on phones. The phone play-tests use real touch in WebKit.
+
+**Layout on phones and tablets**
+- Header and bars are solid on phones. Scrolled text no longer shows through the top bar, bottom actions or tab bar.
+- With large text or at 320 wide, the five readouts wrap to a second row instead of cutting a label, the era pill drops when the date needs the room (the era track below still shows the era), and the era steps keep their spacing.
+- Landscape phones: banners, header and ticker clear the notch like the portrait layout does, including on wide landscape phones like the Pro Max. The wordmark and the sound label drop on crowded landscape headers; the speed buttons are never squeezed.
+- The explainer (tap a dotted term) now stays inside the visible area, clear of the notch and the home bar, and scrolls inside itself if it is taller than the screen. It no longer lags a frame for reduced-motion users.
+- Debrief stat cells on phones now stack in one column. In two narrow columns, large text broke a value like "Takeover, locked in" after the comma. (A first padding tweak did not fix it; the one-column layout does.)
+- The last item on each screen can always be scrolled clear of the bottom bars.
+- Tablets: the power readout no longer touches the Build datacenter button.
+
+**Touch and text size**
+- Every touch target is at least 44px (buttons, speed, pause, menu, fold headers, summaries, tutorial controls, the inbox badge, takeoff rows and tiles that open an explainer). Inline glossary terms keep their 24px line height.
+- Nothing on phones or touch screens is set under 12px any more; small labels got a little more letter spacing to stay readable.
+- iOS: double-tap zoom is off on controls (`touch-action: manipulation`), and tapping plain text or empty space closes the explainer, which iOS does not report as a click.
+
+**Keyboard, screen readers, contrast**
+- Menu, assumptions, the treaty choice, the end card, the finale and the debrief take focus when they open, keep Tab inside, and give focus back to what opened them. Escape closes the explainer and returns focus to its term.
+- A visible focus ring everywhere, on every Tab stop, and never covered by a bar.
+- Toggles say what they are: pause, speed and sound carry `aria-pressed` and a name. The page has a hidden heading and a main landmark; live regions announce toasts, the explainer and the ending. Tiles, takeoff rows and the inbox badge answer Enter and Space.
+- Contrast: options you cannot afford yet, the menu kicker and a few muted labels were raised to pass AA.
+- Reduced motion: animations and transitions are effectively off, as before, and the explainer placement no longer animates.
+- The page behind any overlay is locked on iOS too. While an overlay is open the sticky header used to scroll away behind it if anything moved the page; the header now stays put.
+
+**Audit.** `audit182-all.sh` (device matrix) and `a11y-v182.js` are now part of `audit-all.sh`, which prints `V182_OK` when both are clean (`SKIP182=1` runs only the old 29 viewports). The old audit now ignores the hidden heading and the dev-only 50×/200× buttons, which were its only new false alarms.
+
+**Result.** 29 viewports clean; 30 device profiles clean; axe, keyboard, focus-trap, aria and reduced-motion checks clean on 8 devices; zero console errors. `strat.js` at 40 seeds is identical to v18.1: race 0% good (33 extinction, 2 escape, 4 backlash), safety 30%, balanced 8%, treaty 40%, steady 3%, random 30%, idle 3%. WebKit phone play-tests at 375 and 390 and one landscape run played to an ending with zero console errors.
+
+**Left alone on purpose.** The 50× and 200× dev speed buttons can crowd the header at 768 wide; they exist only with `?dev=1`. Era names ("Nets", "LLMs") are unchanged. Native browser font scaling is approximated by the 130% test, not tested on a device.
+
 # Takeoff — notes (v18.1)
 
 Two changes Andrew approved on Dec 8. Backup is `airace-v18-backup`. sim.js changed in one help sentence only (5× → 3×); the odds are unchanged.
