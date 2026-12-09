@@ -258,6 +258,7 @@ function startPlayout() {
 }
 function stopPlayout() { ui.autoplay = false; renderAll(true); }
 document.addEventListener('click', function (ev) {
+  if (ev.target.closest && ev.target.closest('#st-gated')) { ev.preventDefault(); openGateProject(); return; }
   var t = ev.target.closest('#lc-play, #ls-play, #lc-keep, #ls-more, #ls-stop, [data-egbuy]'); if (!t) return;
   if (t.id === 'lc-play' || t.id === 'ls-play') { snd.click(); startPlayout(); return; }
   if (t.id === 'lc-keep') { snd.click(); ui.lostMoment = 'strip'; paused = false; renderAll(true); save(); return; }
@@ -1424,13 +1425,44 @@ function renderTiles() {
   if (h !== renderTiles.last) { $('tiles').innerHTML = h; renderTiles.last = h; }
   renderChartCap();
 }
+// ---- v18.3: capability gates made visible (UI only; sim.js is unchanged)
+function gateState() {
+  if (!s || s.ended || s.pendingEnd) return null;
+  var gc = S.gateCap(s); if (gc >= 99 || s.L < gc - 0.02) return null;
+  var br = S.PROJECTS.filter(function (p) { return p.kind === 'breakthrough' && !S.has(s, p.id); })[0];
+  return br ? { cap: gc, br: br } : null;
+}
+function gateNewsCheck() {
+  var g = gateState(); if (!g || !ui) return;
+  ui.gateNews = ui.gateNews || {};
+  if (ui.gateNews[g.cap]) return;
+  ui.gateNews[g.cap] = 1;
+  S.pushNews(s, 'Capability has stalled at ' + g.cap.toFixed(1) + '. It won\'t grow until you fund ' + g.br.name + '.', '');
+}
+function renderGate() {
+  var b = $('st-gated'); if (!b) return;
+  var g = gateState();
+  b.hidden = !g;
+  if (g) { var lab = 'Gated at ' + g.cap.toFixed(1) + '. Capability won\'t grow until you fund ' + g.br.name + '. Opens Programs.'; if (b.getAttribute('aria-label') !== lab) b.setAttribute('aria-label', lab); }
+}
+function openGateProject() {
+  var g = gateState(); if (!g) return;
+  closeTerm();
+  var nav = $('nav'); if (nav && getComputedStyle(nav).display !== 'none') showTab('prog');
+  renderProjects(true);
+  var card = document.querySelector('#projects .pj[data-id="' + g.br.id + '"]');
+  if (!card) return;
+  try { card.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { card.scrollIntoView(); }
+  card.classList.remove('gate-flash'); void card.offsetWidth; card.classList.add('gate-flash');
+  setTimeout(function () { card.classList.remove('gate-flash'); }, 1600);
+}
 function renderChartCap() {
   var el = $('chartcap'); if (!el) return;
   var bits = [];
   var nx = S.ERAS[Math.min(5, S.eraOf(s.L) + 1)], gc = S.gateCap(s);
   if (gc < 99 && s.L >= gc - 0.02) {
     var br = S.PROJECTS.filter(function (p) { return p.kind === 'breakthrough' && !S.has(s, p.id); })[0];
-    if (br) bits.push('Capability is gated until you fund ' + br.name + '.');
+    if (br) bits.push('Capability has stalled at ' + gc.toFixed(1) + '. It won\'t grow until you fund ' + br.name + '.');
   } else if (nx && nx.L > s.L) bits.push('Next era: ' + nx.name + ' at capability ' + nx.L.toFixed(1) + '.');
   if (dataWallOn(s)) {
     var r = S.rates(s), after = r.dL * 2 * 12;
@@ -1615,7 +1647,7 @@ var lastProj = '';
 function renderProjects(force) {
   var vis = S.PROJECTS.filter(function (p) { return S.visible(s, p); });
   vis.sort(function (a, b) { return a.minL - b.minL; });
-  var key = vis.map(function (p) { return p.id + (S.canBuy(s, p.id) ? 1 : 0) + (s.L >= p.minL ? 1 : 0); }).join(',') + '|' + Math.floor(s.L * 10) + (s.ended ? 'e' : '') + (s.summitAt != null ? 's' : '') + (s.treaty ? 't' : '');
+  var key = vis.map(function (p) { return p.id + (S.canBuy(s, p.id) ? 1 : 0) + (s.L >= p.minL ? 1 : 0); }).join(',') + '|' + Math.floor(s.L * 10) + (s.ended ? 'e' : '') + (s.summitAt != null ? 's' : '') + (s.treaty ? 't' : '') + (gateState() ? 'G' + gateState().cap : '') + '|m' + Math.floor(s.money * 10);
   var openIds = {}; [].forEach.call(document.querySelectorAll('.pj.open'), function (n) { openIds[n.dataset.id] = 1; });
   if (key !== lastProj || force) {
     lastProj = key;
@@ -1633,7 +1665,9 @@ function renderProjects(force) {
         var r0 = S.rates(s), nowY = r0.dL * 12, afterY = dataWallOn(s) ? r0.dL * 2 * 12 : r0.dL * 12;
         odds = '<div class="fx">Right now ' + (dataWallOn(s) ? 'the wall is on: growth is +' + nowY.toFixed(2) + '/yr, halved above 5.5. Funding this restores about +' + afterY.toFixed(2) + '/yr.' : 'the wall is close. Above capability 5.5, growth will be halved until you fund this (or take a data deal).') + '</div>';
       }
-      return '<div class="pj' + (can ? ' can' : '') + (openIds[p.id] ? ' open' : '') + '" data-id="' + p.id + '"><div class="t"><div class="nm" data-info="1">' + esc(p.name) + '</div><span class="tag ' + p.kind + '">' + p.kind + '</span></div>' + (odds && p.id === 'treaty' ? '' : '<div class="fx">' + esc(p.fx) + '</div>') + odds + '<div class="why">' + esc(p.card) + '</div>' +
+      var gi = gateState(), gating = !!(gi && gi.br.id === p.id);
+      var gtag = gating ? '<div><span class="gtag">Unlocks growth past ' + gi.cap.toFixed(1) + '</span></div>' + (!can && !lk && s.money < c ? '<div class="gneed num">Needs ' + fm(c - s.money) + ' more</div>' : '') : '';
+      return '<div class="pj' + (can ? ' can' : '') + (gating ? ' gating' : '') + (openIds[p.id] ? ' open' : '') + '" data-id="' + p.id + '"><div class="t"><div class="nm" data-info="1">' + esc(p.name) + '</div><span class="tag ' + p.kind + '">' + p.kind + '</span></div>' + (odds && p.id === 'treaty' ? '' : '<div class="fx">' + esc(p.fx) + '</div>') + gtag + odds + '<div class="why">' + esc(p.card) + '</div>' +
         '<div class="go"><span class="c num">' + fm(c) + '</span>' + (lk ? '<span class="lk">' + esc(lk) + '</span>' : '<button class="buy" data-buy="' + p.id + '"' + (can ? '' : ' disabled') + '>Fund</button>') + '</div></div>';
     }).join('') : '<div class="sub">Nothing new to fund right now.</div>';
     var own = S.PROJECTS.filter(function (p) { return S.has(s, p.id); });
@@ -2012,7 +2046,7 @@ function liftAndPlay() {
 }
 
 var padRaf = 0;
-function renderAll(force) { if (force) { tw.money = s.money; tw.R = s.R; tw.K = s.K; tw.L = s.L; tw.S = s.S; } syncScrollPad(); applyPhase(); renderTop(); renderEraTrack(); renderLab(); renderStatus(); renderTakeoff(); renderAgents(); renderTiles(); renderRivals(); renderLabor(); renderInbox(force); renderProjects(force); renderNews(); syncDetailsAria(); renderCoach(); renderEndWatch(); renderLostCard(); renderLostStrip(); if (force || !s.hist.length || s.hist[s.hist.length - 1].m !== lastChartM) { lastChartM = s.hist.length ? s.hist[s.hist.length - 1].m : -1; drawChart($('chart'), false, !!force); } if (!padRaf) padRaf = requestAnimationFrame(function () { padRaf = 0; syncScrollPad(); }); }
+function renderAll(force) { gateNewsCheck(); renderGate(); if (force) { tw.money = s.money; tw.R = s.R; tw.K = s.K; tw.L = s.L; tw.S = s.S; } syncScrollPad(); applyPhase(); renderTop(); renderEraTrack(); renderLab(); renderStatus(); renderTakeoff(); renderAgents(); renderTiles(); renderRivals(); renderLabor(); renderInbox(force); renderProjects(force); renderNews(); syncDetailsAria(); renderCoach(); renderEndWatch(); renderLostCard(); renderLostStrip(); if (force || !s.hist.length || s.hist[s.hist.length - 1].m !== lastChartM) { lastChartM = s.hist.length ? s.hist[s.hist.length - 1].m : -1; drawChart($('chart'), false, !!force); } if (!padRaf) padRaf = requestAnimationFrame(function () { padRaf = 0; syncScrollPad(); }); }
 
 // ------------------------------------------------------------ chart
 function drawChart(cv, final, snap) {
