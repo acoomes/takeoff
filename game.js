@@ -81,6 +81,7 @@ function newRun(mods, seed) {
 }
 
 // ------------------------------------------------------------ formatting
+function setText(el, v) { if (el && el.textContent !== v) el.textContent = v; }   // skip identical writes in per-frame renders
 var fm = S.fmtMoney;
 function fmtN(n) { if (n >= 1e9) return (n / 1e9).toFixed(1) + 'B'; if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + 'M'; if (n >= 1e4) return (n / 1e3).toFixed(0) + 'K'; if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K'; return n >= 100 ? n.toFixed(0) : n.toFixed(n >= 10 ? 0 : 1).replace(/\.0$/, ''); }
 function pct(x) { return Math.round(x * 100) + '%'; }
@@ -111,7 +112,7 @@ function tween(key, target, dt, log) {
 function counters(dt) {
   var m = tween('money', s.money, dt, s.money > 0); $('money').textContent = fm(m); $('money').classList.toggle('badline', s.money < 0);
   if ($('progcash')) $('progcash').textContent = fm(m);
-  $('R').textContent = fmtN(tween('R', s.R, dt, true)); $('K').textContent = fmtN(tween('K', s.K, dt, true));
+  setText($('R'), fmtN(tween('R', s.R, dt, true))); setText($('K'), fmtN(tween('K', s.K, dt, true)));
   var L = tween('L', s.L, dt), Sv = tween('S', s.S, dt);
   if ($('tv-L')) { $('tv-L').textContent = L.toFixed(2); $('tv-S').textContent = Sv.toFixed(2); var g = L - Sv; $('tv-gap').textContent = (g >= 0 ? '+' : '') + g.toFixed(2); }
   if ($('st-money')) renderStatus();
@@ -537,10 +538,10 @@ function finishCoach() { ui.coach = COACH.length; addNote('ml'); renderCoach(); 
 // ------------------------------------------------------------ v19: first-visit tour, four callouts before tutorial step 1
 // Each callout sits in the page flow directly above what it describes, so it never covers its target.
 var TOUR = [
-  { t: 'p-levers', tab: 'lab', tx: '<b>Your levers.</b> Hiring, compute, the research split, deployment and policy all live here.' },
-  { t: 'p-chart', tab: 'world', tx: '<b>What\'s happening.</b> Capability, alignment and control over time. You watch this; you change it from your levers.' },
-  { t: 'p-inbox', tab: 'inbox', tx: '<b>Decisions waiting.</b> Each one gives you 4 months, then your board decides for you.' },
-  { t: 'st-gapwrap', tab: 'lab', tx: '<b>The gap.</b> How far capability has run ahead of alignment. Keep it left of the white line.' }
+  { t: 'p-levers', tab: 'lab', tx: '<b>Your levers.</b> Staff, compute, the research split, deployment and policy. Everything you control is here.' },
+  { t: 'p-chart', tab: 'world', tx: '<b>What happens.</b> Capability, alignment and control over time. You steer it from your levers.' },
+  { t: 'p-inbox', tab: 'inbox', tx: '<b>Your calls.</b> Decisions land here. You have 4 months to answer, then the board decides.' },
+  { t: 'st-gapwrap', tab: 'lab', tx: '<b>The gap.</b> How far capability has run ahead of alignment. Keep it left of the white mark.' }
 ];
 var tour = { on: false, i: 0, wasPaused: false };
 function tourAllowed() { return !(qs.has('nocoach') || qs.has('noland') || DEV); }
@@ -561,14 +562,20 @@ function showTourStep() {
   $('tour-st').textContent = 'Tour · ' + (tour.i + 1) + ' of ' + TOUR.length;
   $('tour-tx').innerHTML = st.tx;
   $('tour-next').textContent = tour.i === TOUR.length - 1 ? 'Done' : 'Next';
+  var dots = $('tour-dots'); if (dots) dots.innerHTML = TOUR.map(function (x, i) { return '<i' + (i <= tour.i ? ' class="on"' : '') + '></i>'; }).join('');
+  el.classList.toggle('up', !host);   // the caret points down at a panel below, or up at a readout in the header
   // a target moved with CSS order (the inbox on tablets) takes the callout with it
   el.style.order = host ? getComputedStyle(host).order : '';
   el.hidden = false; tg.classList.add('tour-t');
   var chromeH = ($('chrome') && $('chrome').getBoundingClientRect().height) || 0;
   requestAnimationFrame(function () {
     if (!tour.on) return;
-    if (!host) { try { window.scrollTo(0, 0); } catch (e) {} }
-    else {
+    if (!host) {
+      try { window.scrollTo(0, 0); } catch (e) {}
+      var er = el.getBoundingClientRect(), tr = tg.getBoundingClientRect();
+      el.style.setProperty('--cx', Math.round(Math.max(20, Math.min(er.width - 20, tr.left + Math.min(tr.width / 2, 48) - er.left))) + 'px');
+    } else {
+      el.style.removeProperty('--cx');
       var y = el.getBoundingClientRect().top + window.scrollY - chromeH - 8;
       try { window.scrollTo({ top: Math.max(0, y), behavior: 'auto' }); } catch (e) { window.scrollTo(0, Math.max(0, y)); }
     }
@@ -821,6 +828,7 @@ function showMenu() {
   h += '<label class="setting"><input type="checkbox" id="opt-snd"' + (snd.on ? ' checked' : '') + '> Sound</label>';
   h += endingsHtml();
   h += '<div class="menu-notes"><div class="kick" style="margin-top:14px">Notes</div><p class="sub">A searchable glossary, plus the explainers and programs you have unlocked. Lab names are fictional; the history and research they reference is real.</p>';
+  h += '<div class="land-terms menu-terms" role="group" aria-label="Terms you\'ll hear"><div class="lt-k" aria-hidden="true">Terms you\'ll hear</div><div class="lt-row">' + [['agi', 'AGI'], ['asi', 'ASI'], ['rsi', 'RSI'], ['xrisk', 'X-risk'], ['lossctl', 'Loss of control']].map(function (t) { return '<button type="button" class="lt" data-term="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div></div>';
   h += '<div class="menu-search"><input id="qnotes" type="search" placeholder="Search notes" aria-label="Search notes" /></div>';
   h += '<div class="note-list" id="notelist">' + notesHtml('') + '</div></div>';
   h += '<div class="foot">' + (s.ended ? '<button class="tb" data-act="debrief">Debrief</button>' : '') + (s.ended ? '' : '<button class="tb" data-act="tour">Show the tour again</button>') + '<button class="tb" data-act="assumptions">How this model works</button><button class="tb" data-act="new">New run</button></div>';
@@ -1038,6 +1046,7 @@ if ($('inbox-notes')) $('inbox-notes').addEventListener('click', onInboxClick);
 document.addEventListener('keydown', function (e) {
   if (e.code === 'Escape' && modal) {
     e.preventDefault();
+    if (ui && ui.termOpen) { e.stopImmediatePropagation(); closeTerm(true); return; }   // the first Escape closes an explainer opened from the menu
     var q = $('qnotes');
     if (q && q.value) { q.value = ''; if ($('notelist')) $('notelist').innerHTML = notesHtml(''); return; }
     closeModal(); renderAll(true); return;
@@ -1151,22 +1160,22 @@ var TERMS = {
     extra: 'These bands are the model\'s assumptions, for exploring the tradeoffs. They are not a forecast.',
     now: function () { var R = S.sevRange(s); return 'Your estimate of the true gap: ' + R.lo.toFixed(2) + '–' + R.hi.toFixed(2) + ' against a test of ≤ ' + R.bar.toFixed(2) + '. It spans ' + tierSpan(R) + '. The true gap can sit outside the estimate.'; } },
   cash: { t: 'Cash', b: 'Money in the bank. Salaries and compute upkeep come out every month; grants and product sales come in.',
-    can: 'Spend it in Your levers and Programs. When money is tight, let staff go or release compute there.',
+    can: 'Spend it on levers and programs. When money is tight, let staff go or release compute.',
     good: 'Positive monthly net, or at least several months of runway.',
     moves: 'Hiring and compute raise costs. Products and wider deployment raise income; grants grow with capability and your safety record. Overdrawn for nine months, the lab folds.',
     now: function () { var n = S.income(s) - S.burn(s); return 'Now: ' + fm(s.money) + ', ' + (n >= 0 ? '+' : '−') + fm(Math.abs(n)) + ' a month.'; } },
   capability: { t: 'Capability', b: 'How powerful your lab\'s best AI system is, on a 0–10 scale. Each era begins at a threshold; 10 is the end of the model.',
-    can: 'Put more of the research split on capability, add staff and compute, and fund capability programs and breakthroughs.',
+    can: 'Tilt the split toward capability, add staff and compute, and fund capability programs and breakthroughs.',
     good: 'Higher pays the bills and keeps you at the frontier — but it also widens the gap and wears down control.',
     moves: 'Research on the capability side of the split, staff, compute and capability programs, and later AI doing research itself. It stalls at 2, 4, 6 and 8 until you fund that era\'s breakthrough.',
     now: function () { var nx = S.ERAS[S.eraOf(s.L) + 1], g = S.gateCap(s); return 'Now: ' + s.L.toFixed(2) + (g < 99 && s.L >= g - 0.02 ? '. Stalled at ' + g.toFixed(1) + ' until you fund the breakthrough.' : nx ? '. Next era (' + nx.name + ') at ' + nx.L + '.' : '.'); } },
   alignment: { t: 'Alignment', b: 'How well your systems\' goals match what people intend, as your tests measure it (0–10). Tests can read higher than the truth.',
-    can: 'Shift the research split toward safety and fund safety programs.',
+    can: 'Tilt the split toward safety and fund safety programs.',
     good: 'Higher, and kept close to capability.',
     moves: 'Research on the safety side of the split, and safety programs. Evaluations, interpretability, oversight and automated alignment make the measurement more trustworthy.',
     now: function () { return 'Now: ' + s.S.toFixed(2) + ' as tested.'; } },
   gap: { t: 'Gap', b: 'Capability minus measured alignment: how far power has run ahead of your ability to point it.',
-    can: 'Shift the split toward safety, hold scaling once it is offered, or fund evaluations and control protocols to raise the limit.',
+    can: 'Tilt the split toward safety, hold scaling once it is offered, or fund evaluations and control protocols to raise the limit.',
     good: 'At or below the limit (the white mark on the bar).',
     moves: 'More safety research narrows it; more capability widens it. Funding evaluations (+0.25) and control protocols (+0.15) raises the limit.',
     extra: 'Over the limit, incidents grow more likely and containment tools fail more often. The limit is a working line; separately, the ending turns on the true gap at the moment control is lost.',
@@ -1194,21 +1203,21 @@ var TERMS = {
     good: 'Few. Each one hurts sentiment and pushes regulation up.',
     moves: 'From capability 5: more likely over the gap limit, with wider deployment, and in later eras. Evaluations and control protocols cut the risk; so does regulation.' },
   // ---- v19: panels
-  levers: { t: 'Your levers', b: 'Everything you control in the lab, in one place: staff, compute, power, the research split, deployment, policy and the treaty. Decisions in the inbox and programs are the other places you act.',
-    can: 'Hire or let staff go, add or release compute, build datacenters, set the split, hold scaling, choose how widely to deploy, back or lobby against rules, and follow a treaty.',
+  levers: { t: 'Your levers', b: 'Every dial in your lab: staff, compute, power, the research split, deployment, policy and the treaty. The inbox and Programs are the other places you act.',
+    can: 'Hire or let staff go, add or release compute, build datacenters, set the split, hold scaling, pick a deployment level, and back or lobby against rules.',
     good: 'Spending that keeps you near the frontier without letting the gap run past the limit.',
     moves: 'Cash sets what you can afford. Levers open up as the run goes on: deployment with your first product or at capability 3, backing rules at 3, power and lobbying at 4, Hold once AI does research itself.' },
-  lab: { t: 'Your lab', b: 'The readout: cash, monthly net, runway, alignment in detail and research multipliers. Nothing here is a control; it shows what your levers add up to.',
+  lab: { t: 'Your lab', b: 'Cash, monthly net, runway, alignment in detail and research multipliers. A readout, not a control: it shows what your levers add up to.',
     good: 'A positive net, or runway well beyond your next program.',
     moves: 'Your levers, programs and decisions. Grants grow with capability and your safety record; sales grow with products and deployment.',
     now: function () { var n = S.income(s) - S.burn(s); return 'Now: ' + fm(s.money) + ', ' + (n >= 0 ? '+' : '−') + fm(Math.abs(n)) + ' a month.'; } },
   researchers: { t: 'Researchers', b: 'Your staff. They do the research on both sides of the split. Output grows with staff and compute together, with diminishing returns on each.',
-    can: 'Hire a round, about a fifth more staff. When money is tight (overdrawn, losing money, or six months of runway or less), let a round go to cut burn; leavers get some severance.',
+    can: 'Hire a round (about a fifth more staff). When money is tight (overdrawn, losing money, or six months of runway or less), let a round go; leavers get some severance.',
     good: 'Enough staff to use your compute, at a payroll you can carry.',
     moves: 'Each hire adds salary every month, and salaries rise with capability. Hiring costs a quarter less while 55% or more of research goes to safety. Overdrawn, staff start to leave.',
     now: function () { return 'Now: ' + fmtN(s.R) + ' researchers' + (s.stats && s.stats.lastStaff != null ? ', ' + fm(s.stats.lastStaff) + ' a month in salaries' : '') + '.'; } },
   compute: { t: 'Compute', b: 'Chips for training and running models. Research scales with compute as well as staff. From capability 4, compute only counts if you have the power to run it.',
-    can: 'Add a batch, about a quarter more. When money is tight, release a batch for about 40% of today\'s price.',
+    can: 'Add a batch (about a quarter more). When money is tight, release one for about 40% of today\'s price.',
     good: 'Enough to keep your staff productive, inside your powered capacity.',
     moves: 'Chip prices halve every 30 months but rise with capability. Upkeep is a monthly cost. Export controls, a cloud partner and a fab deal change prices.',
     now: function () { return 'Now: ' + fmtN(s.K) + (s.cap != null ? ', ' + fmtN(Math.min(s.K, s.cap)) + ' powered' : '') + '.'; } },
@@ -1218,7 +1227,7 @@ var TERMS = {
     moves: 'Building a datacenter does not itself change sentiment or regulation. Energy decisions can: a clean power deal lifts sentiment a little, cheap power lowers it a little, and sites abroad weaken security.',
     now: function () { return s.cap == null ? 'Not needed yet. Power starts to matter at capability 4.' : 'Now: ' + fmtN(Math.min(s.K, s.cap)) + ' of ' + fmtN(s.cap) + ' powered' + (s.dcQ.length ? ', ' + s.dcQ.length + ' under construction' : '') + '.'; } },
   split: { t: 'Research split', b: 'How your researchers divide their time between capability (more powerful systems, more revenue) and safety (alignment). It is the main dial on the gap.',
-    can: 'Drag the slider. Once AI does research itself, Hold stops capability work entirely.',
+    can: 'Drag the slider. Once AI does research itself, Hold stops capability work outright.',
     good: 'Enough capability to stay funded and near the frontier, enough safety to keep the gap under the limit.',
     moves: 'Piling onto capability has diminishing returns. Once AI improves AI, at least 70% of AI research goes to capability whatever you set (50% with control protocols). A safety-weighted split builds your safety record and makes hiring cheaper. The press notices big moves.',
     now: function () { var r = S.rates(s); return 'Now: ' + Math.round(s.alloc * 100) + '% capability. Capability +' + (r.dL * 12).toFixed(2) + '/yr, alignment +' + (r.dS * 12).toFixed(2) + '/yr.'; } },
@@ -1227,7 +1236,7 @@ var TERMS = {
     good: 'Holding while the gap is over the limit buys alignment time and slows the loss of control.',
     moves: 'While held: control +0.7, product revenue falls 40%, rivals push harder, and unused compute builds an overhang that makes training run hot when you resume.' },
   deployment: { t: 'Deployment', b: 'How widely you release what you build: Cautious, Standard or Aggressive.',
-    can: 'Pick one. Each option shows its sales, net, and incident and misuse risk.',
+    can: 'Pick one. Each option lists its sales, net, and incident and misuse risk.',
     good: 'The revenue you need, at a risk you can carry.',
     moves: 'Wider release multiplies product sales (×0.5, ×1, ×1.7), incident risk (×0.6, ×1, ×1.5), misuse risk and the pace of automation. From capability 6, Cautious adds 0.2 to control and Aggressive takes 0.3 away.' },
   policy: { t: 'Policy', b: 'Your lab\'s public stance on binding rules for frontier AI.',
@@ -1247,7 +1256,7 @@ var TERMS = {
     moves: 'Safety programs, a hold, a treaty and cautious deployment slow the slide. None of them rewinds it.' },
   chart: { t: 'The chart', b: 'Capability, measured alignment and control over time, with rivals behind them. The band is test uncertainty; the line is your gap limit; diamonds are your decisions.',
     good: 'Alignment tracking capability closely, inside the limit.',
-    moves: 'You watch this; you change it from your levers, programs and decisions.' },
+    moves: 'You watch it here and steer it from your levers, programs and decisions.' },
   news: { t: 'News', b: 'What the world notices: your moves, rivals, incidents, policy and the economy.',
     good: 'Read it for early warnings. It is a record, not a control.',
     moves: 'Your levers and decisions often make the news; the press reacts when your split or deployment changes. Incidents and rivals arrive on their own.' },
@@ -1264,11 +1273,11 @@ var TERMS = {
     good: 'Few odd entries.',
     moves: 'Capability and deployment widen what agents do. Each agent incident wears control down a little.' },
   inbox: { t: 'Inbox', b: 'Decisions that need you, and briefings on what just changed.',
-    can: 'Answer a decision. Each one gives you 4 months; then your board decides for you, using the option marked board default.',
+    can: 'Pick an option. You have 4 months; then the board takes the one marked board default.',
     good: 'Answer while you can. Some answers are only open to a lab that can afford them.',
     moves: 'Decisions arrive as the run unfolds; some depend on your earlier choices.' },
   programs: { t: 'Programs', b: 'Research, products, security and policy you fund once. Each one changes the run for good.',
-    can: 'Fund any program you can afford once capability reaches its level. A breakthrough is required to pass capability 2, 4, 6 and 8.',
+    can: 'Fund any program you can afford once capability reaches its level. Capability stalls at 2, 4, 6 and 8 until you fund that era\'s breakthrough.',
     good: 'A mix: breakthroughs to keep moving, safety programs to keep the gap in check.',
     moves: 'Later programs cost more. Some need others first. A second treaty proposal costs double.' },
   // ---- v19: terms you'll hear (open questions, not verdicts)
@@ -1395,20 +1404,22 @@ function openTerm(id, anchor, how) {
   ui.termOpen = id; ui.termAnchor = anchor; ui.termPinned = how !== 'hover'; fillTerm(id); el.hidden = false; termY = window.scrollY;
   if (anchor && anchor.classList) anchor.classList.add('on');
   el.setAttribute('aria-label', 'Explainer: ' + TERMS[id].t);
+  el.classList.toggle('over', !!(anchor && anchor.closest && anchor.closest('#veil')));   // above the menu when opened from it
   placeTerm(anchor);
 }
-var termY = 0, termHoverT = 0, termLeaveT = 0;
+var termY = 0, termHoverT = 0, termLeaveT = 0, termHoverAt = 0;
 function closeTerm(refocus) { clearTimeout(termHoverT); clearTimeout(termLeaveT); var el = $('termpop'), a = ui && ui.termAnchor, was = el && !el.hidden; if (el) el.hidden = true; if (a && a.classList) a.classList.remove('on'); if (ui) { ui.termOpen = null; ui.termAnchor = null; ui.termPinned = false; } if (refocus && was && a && document.contains(a)) { try { a.focus({ preventScroll: true }); } catch (e) {} } }
 var hoverFine = window.matchMedia ? window.matchMedia('(hover: hover) and (pointer: fine)') : null;
 document.addEventListener('pointerover', function (e) {
   if (!hoverFine || !hoverFine.matches || e.pointerType !== 'mouse' || !ui || !e.target.closest) return;
   if (e.target.closest('#termpop')) { clearTimeout(termLeaveT); return; }
   var a = e.target.closest('[data-term]'); if (!a) return;
-  clearTimeout(termLeaveT);
-  if (ui.termOpen && ui.termAnchor === a) return;
+  if (ui.termOpen && ui.termAnchor === a) { clearTimeout(termLeaveT); return; }
   if (ui.termOpen && ui.termPinned) return;   // a pinned explainer stays until it is dismissed
   clearTimeout(termHoverT);
-  termHoverT = setTimeout(function () { if (document.contains(a) && a.matches(':hover') && !(ui.termOpen && ui.termPinned)) openTerm(a.getAttribute('data-term'), a, 'hover'); }, 300);
+  // 300ms from cold; once an explainer is open (or just closed), the next one follows the pointer quickly
+  var warm = (ui.termOpen && !ui.termPinned) || Date.now() - termHoverAt < 400;
+  termHoverT = setTimeout(function () { if (document.contains(a) && a.matches(':hover') && !(ui.termOpen && ui.termPinned)) openTerm(a.getAttribute('data-term'), a, 'hover'); }, warm ? 90 : 300);
 });
 document.addEventListener('pointerout', function (e) {
   if (e.pointerType !== 'mouse' || !ui || !e.target.closest) return;
@@ -1418,7 +1429,7 @@ document.addEventListener('pointerout', function (e) {
   if (!ui.termOpen || ui.termPinned) return;
   if (to && to.closest && (to.closest('#termpop') || to === ui.termAnchor || (ui.termAnchor && ui.termAnchor.contains(to)))) return;
   clearTimeout(termLeaveT);
-  termLeaveT = setTimeout(function () { if (ui.termOpen && !ui.termPinned) closeTerm(); }, 160);
+  termLeaveT = setTimeout(function () { if (ui.termOpen && !ui.termPinned) { closeTerm(); termHoverAt = Date.now(); } }, 160);
 });
 document.addEventListener('click', function (e) {
   var a = e.target.closest && e.target.closest('[data-term]');
@@ -1525,7 +1536,8 @@ function renderLab() {
   var cut = $('cutrow'), cutK = $('cutrow-k');
   if (cut) {
     var tight = S.canRestructure(s);
-    [cut, cutK].forEach(function (c) { if (!c) return; c.style.display = tight && !s.ended ? 'flex' : 'none'; c.classList.toggle('show', tight && !s.ended); });
+    var showCut = tight && !s.ended;
+    [cut, cutK].forEach(function (c) { if (c && c.classList.contains('show') !== showCut) { c.classList.toggle('show', showCut); c.style.display = showCut ? 'flex' : 'none'; } });
     var lb = cut.querySelector('[data-act=layoff]'), rb = cutK && cutK.querySelector('[data-act=release]');
     if (lb) { lb.disabled = !tight || s.R <= 3 || !!s.ended; lb.classList.toggle('can', tight && s.R > 3 && !s.ended); }
     if (rb) { rb.disabled = !tight || s.K <= 2 || !!s.ended; rb.classList.toggle('can', tight && s.K > 2 && !s.ended); }
@@ -1725,7 +1737,7 @@ function renderWallNote() {
 function renderTreatyBox() {
   var el = $('treaty-box'); if (!el) return;
   var show = !!(s.treaty || s.summitAt != null || S.has(s, 'framework') || S.has(s, 'reporting') || S.visible(s, S.PBY.treaty));
-  if ($('lv-treaty')) $('lv-treaty').hidden = !show;
+  var lvT = $('lv-treaty'); if (lvT && lvT.hidden !== !show) lvT.hidden = !show;
   if (!show) { el.classList.remove('show'); el.innerHTML = ''; return; }
   var h = '';
   var r = S.rates(s);
@@ -1832,7 +1844,7 @@ function renderInbox(force) {
   [].forEach.call($('inbox').querySelectorAll('.dec'), function (d) {
     var k = +d.dataset.k, it = s.inbox.filter(function (x) { return x.k === k; })[0]; if (!it) return;
     var left = Math.max(0, it.due - s.t), e = S.EBY[it.id];
-    d.querySelector('.due').textContent = Math.ceil(left) + (Math.ceil(left) === 1 ? ' month' : ' months') + ' left, then the board decides';
+    setText(d.querySelector('.due'), Math.ceil(left) + (Math.ceil(left) === 1 ? ' month' : ' months') + ' left, then the board decides');
     d.querySelector('.bar b').style.width = (left / S.DUE * 100) + '%';
     if (d.classList.contains('wait') && now - ui.inboxSeen[k] >= CLICK_DELAY) d.classList.remove('wait');
     [].forEach.call(d.querySelectorAll('.opt'), function (b) { var o = e.opts[+b.dataset.opt], short = !!(o.cost && s.money < o.cost(s)); b.disabled = short || !!s.ended; b.classList.toggle('short', short); var em = b.querySelector('em'); if (em && short) { if (!em.dataset.base) em.dataset.base = em.textContent; em.innerHTML = '<span class="cant">can\'t afford</span>' + (em.dataset.base ? ' · ' + esc(em.dataset.base) : ''); } });
@@ -1947,8 +1959,8 @@ function renderTakeoff() {
   var pill = s.flags.controlLost ? ['lost', 'Control is gone'] : s.flags.killed || s.hold ? ['held', 'Takeoff, held'] : ['run', 'Self-improvement running'];
   var h = '<div class="to-head"><span class="to-pill ' + pill[0] + '">' + pill[1] + '</span><span class="' + etaCls + '">' + etaShort + '</span></div>';
   var lc = '<span class="inl" data-term="lossctl" role="button" tabindex="0">loss of control</span>', xr = '<span class="inl" data-term="xrisk" role="button" tabindex="0">human extinction</span>';
-  h += '<p class="to-lead">' + (s.flags.controlLost ? 'Control is gone: this was ' + lc + '. Alignment alone now sets the outcome, up to ' + xr + '.' : 'AI is now improving AI. If control falls to 2, that is ' + lc + ', and it does not come back. From then on, alignment alone sets the outcome, up to ' + xr + '.') + '</p>';
-  h += '<p class="to-lede">AI is now doing most of your research, so progress compounds. Two numbers decide how this ends: <b>control</b>, and the <b>true gap</b> when control runs out.</p>';
+  h += '<p class="to-lead">' + (s.flags.controlLost ? 'Control is gone: this was ' + lc + '. Alignment alone now sets the outcome, up to ' + xr + '.' : 'AI is now improving AI, so progress compounds. If control falls to 2, that is ' + lc + ', and it does not come back. From then on, alignment alone sets the outcome, up to ' + xr + '.') + '</p>';
+  h += '<p class="to-lede">Two numbers decide how this ends: <b>control</b>, and the <b>true gap</b> when control runs out.</p>';
   var tb = S.testBar(s), mx = Math.max(2, sl * 2.2, g + u + 0.3, tb.bar * 1.6);
   function pc(v) { return Math.max(0, Math.min(100, v / mx * 100)); }
   function row(k, val, bar, note, cls, term) {

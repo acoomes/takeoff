@@ -1501,107 +1501,146 @@ body.fin-on #chrome, body.fin-on #wrap, body.fin-on #ticker, body.fin-on #dock, 
 @keyframes gateFlash { 0%, 60% { box-shadow:inset 0 0 0 2px #8fa3b8, 0 0 0 3px rgba(143,163,184,.25); } 100% { box-shadow:inset 0 0 0 1px #46566a; } }
 @media (prefers-reduced-motion: reduce) { .pj.gate-flash { animation:none; } }
 
-/* ================= v19: know what you can touch ================= */
-/* info controls: every panel heading and readout can explain itself */
+/* ================= v19: know what you can touch (v19.1: second pass, consolidated) ================= */
+/* info controls: quiet at rest, crisp on hover and focus */
 .info { flex:none; position:relative; width:24px; height:24px; padding:0; margin:0 -4px 0 0; border:0; background:none; border-radius:50%; cursor:help; display:inline-flex; align-items:center; justify-content:center; color:#aab6c2; font:inherit; text-transform:none; letter-spacing:0; }
-.info::before { content:"i"; box-sizing:border-box; width:17px; height:17px; border:1px solid #445261; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font:italic 600 11px/1 Georgia, "Times New Roman", serif; color:#b4bfca; transition:border-color .15s, color .15s, background .15s; }
-.info:hover::before, .info.on::before { border-color:#7d8d9d; color:var(--ink); background:#1a232c; }
+.info::before { content:"i"; box-sizing:border-box; width:16px; height:16px; border:1px solid #2c3742; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font:italic 600 10.5px/1 Georgia, "Times New Roman", serif; color:#8996a3; transition:border-color .15s, color .15s, background .15s; }
+.panel:hover .info::before { border-color:#3a4652; color:#9aa7b4; }
+.info:hover::before, .info:focus-visible::before, .info.on::before { border-color:#8fa3b8; color:var(--ink); background:#1c2630; }
 .info:focus-visible { outline:2px solid var(--cap); outline-offset:0; }
 .info[hidden] { display:none !important; }
 .panel h2 > .info, .panel-h h2 > .info { margin-left:auto; }
 .panel h2 > .fold + .info, .panel h2 > .cnt + .mode + .info { margin-left:2px; }
 .panel h2 > .cash-chip + .info { margin-left:6px; }
 #progcash { margin-left:auto; }
-@media (pointer:coarse) { .info { width:44px; height:44px; margin:-6px -12px -6px -6px; } .panel h2 > .fold + .info { margin:0 -12px 0 -4px; } }
-/* act versus watch */
+@media (pointer:coarse) { .info { width:44px; height:44px; margin:-6px -12px -6px -6px; } .panel h2 > .fold + .info { margin:0 -12px 0 -4px; } .info::before { width:18px; height:18px; font-size:11.5px; border-color:#3a4652; color:#9aa7b4; } }
+/* act versus watch: a quiet word, not a badge. Act panels sit a shade forward; Watch panels recede. */
 .mode { flex:none; display:inline-flex; align-items:center; height:17px; padding:0 6px; border-radius:99px; font-size:10.5px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; line-height:1; }
-.mode.act { color:#a9c6ff; border:1px solid #34507a; background:#121d2c; }
-.mode.watch { color:#9aa5b0; border:1px solid #2a333d; background:transparent; font-weight:500; }
+.mode.act { color:#a9c6ff; border:1px solid #2f4669; background:none; }
+.mode.watch { color:#8b959f; border:0; border-left:1px solid #2a333d; border-radius:0; padding:0 0 0 8px; margin-left:2px; font-weight:500; }
 .panel h2 .fold .mode { margin-left:2px; }
-.panel.act { border-color:#243246; box-shadow:inset 3px 0 0 #4a72b0; }
+.panel.act { border-color:#25344a; background:#121922; box-shadow:inset 2px 0 0 #4a72b0; }
+.panel.watch, .panel.soft { background:#0f1419; }
 .panel.watch h2, .panel.soft h2 { color:var(--dim); }
 .panel-h { padding:0 4px; }
 .panel-h h2 { margin:0 0 -4px; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); font-weight:600; display:flex; align-items:center; gap:8px; min-height:24px; }
-/* your levers */
-.lv-lead { margin:-2px 0 4px; font-size:13px; line-height:1.4; color:#c3ccd5; }
-.lv-group { padding:10px 0 8px; border-top:1px solid var(--line); }
-#p-levers > .lv-group:first-of-type { border-top:0; }
-#p-levers .lv-lead + .lv-group { border-top:0; padding-top:6px; }
-.lv-h { margin:0 0 4px; display:flex; align-items:center; gap:8px; min-height:24px; font-size:12px; font-weight:600; letter-spacing:.04em; color:#c9d2db; }
-.lv-h > .info { margin-left:auto; }
-@media (pointer:coarse) { .lv-h { min-height:44px; margin-bottom:2px; } .lv-h > .info { margin-top:0; margin-bottom:0; } }
-.lv-group .res { padding:2px 0 4px; border-top:0; }
-#cutrow-k { display:none; margin-top:8px; gap:6px; }
-#cutrow-k.show { display:flex; }
-#cutrow-k .tb { height:auto; min-height:36px; flex:1; flex-direction:column; align-items:flex-start; gap:1px; padding:6px 10px; text-align:left; }
-#cutrow-k .tb small { display:block; font-size:11px; color:var(--mute); font-weight:400; }
+/* your levers: one row per lever group, a label over the value on the left and the action on the right */
+.lv-lead { margin:-4px 0 2px; font-size:13px; line-height:1.4; color:#aeb9c4; }
+.lv-group { padding:10px 0; border-top:1px solid var(--line); }
+#p-levers .lv-lead + .lv-pair > .lv-group:first-child { border-top:0; padding-top:6px; }
+.lv-h { margin:0; display:flex; align-items:center; gap:6px; min-height:24px; font-size:12.5px; font-weight:600; letter-spacing:.02em; color:#d3dbe3; }
+.lv-h > .info { margin:0 0 0 -2px; }   /* every lever group: the info control sits right after its label */
+@media (pointer:coarse) { .lv-h { min-height:44px; } .lv-h > .info { margin:0 -10px 0 -5px; } .lv-group > .lv-h { margin-bottom:2px; } }
+.lv-group > .lv-h { margin-bottom:6px; }
+.lv-k { min-width:0; }
+.lv-k .lv-h { color:#c9d2db; }
+.lv-v { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 6px; margin-top:1px; min-width:0; }
+.row > .lv-k { flex:1 1 auto; }
+.lv-v .v { font-size:18px; line-height:1.2; }
+.lv-u { font-size:12.5px; color:var(--dim); }
+.lv-group .res { padding:0; border-top:0; }
+#kwarn:not(:empty) { margin-top:6px; }
+#power .sub { margin-top:5px; }
+#power #pwbar { margin-top:8px; }
+/* cutting back is a quieter, secondary action: shown only when money is tight */
+.lv-cut { display:none; margin-top:8px; gap:6px; }
+.lv-cut.show { display:flex; }
+#p-levers .lv-cut .tb, #p-levers .lv-cut .tb.can:not(:disabled) { height:auto; min-height:36px; flex:1; flex-direction:column; align-items:flex-start; gap:1px; padding:6px 10px; text-align:left; background:transparent; border:1px dashed #3a4654; color:#d3dbe3; font-size:13px; }
+#p-levers .lv-cut .tb:hover:not(:disabled) { border-style:solid; border-color:#5a6a7a; background:#161d25; }
+#p-levers .lv-cut .tb small { display:block; font-size:11.5px; color:var(--mute); font-weight:400; }
 .lv-hold { align-items:center; }
 .lv-hold #hold:not([style*="none"]) { flex:1; }
 #lv-treaty #treaty-box { margin-top:0; }
 #lv-treaty[hidden] { display:none !important; }
 .align-head { display:flex; align-items:center; gap:6px; }
 .align-head .disclosure { flex:1 1 auto; width:auto; }
-/* levers carry an accent edge, wherever they sit */
-.lever, #p-levers .buy, #p-levers .ctl .tb, #p-levers .seg button { box-shadow:inset 2px 0 0 #4a72b0; }
-#p-levers .buy:disabled, #p-levers .ctl .tb:disabled, .lever:disabled { box-shadow:inset 2px 0 0 #2c3a4c; }
-#p-levers .seg button.on { box-shadow:inset 2px 0 0 #6f97d6; }
+/* containment tools in the takeoff panel use the same button language as the levers */
+.lever { background:#18212a; border-color:#2b3946; }
+.lever:hover:not(:disabled) { border-color:#5a7c99; background:#1c2a36; }
+.lever.can:not(:disabled) { border-color:#3d5a73; background:#1a2833; }
 /* decision cards: your call */
-.dec { border-color:#7a5a2c; background:linear-gradient(180deg, rgba(224,168,90,.11) 0%, rgba(224,168,90,.05) 100%), #0e1216; }
-.dec .kick .yc { color:#f0c27e; font-weight:650; letter-spacing:.1em; }
-.dec .kick .due { color:#e8c088; }
-.dec .kick { flex-wrap:wrap; row-gap:2px; }
-.dec .kick .due { white-space:normal; min-width:0; }
+.dec { border-color:#7a5a2c; background:linear-gradient(180deg, rgba(224,168,90,.11) 0%, rgba(224,168,90,.05) 100%), #0e1216; padding:11px 12px 12px; }
+.dec .kick { flex-direction:column; align-items:flex-start; gap:1px; }
+.dec .kick .yc { color:#f0c27e; font-weight:650; letter-spacing:.12em; }
+.dec .kick .due { color:#e8c088; white-space:normal; min-width:0; font-family:inherit; font-size:12.5px; letter-spacing:0; text-transform:none; }
+.dec .bar { margin:7px 0 8px; height:2px; background:rgba(224,168,90,.16); }
+.dec h3 { margin-top:0; }
 .dec p { color:#cdd5dc; }
-.dec .opt { background:#141a20; }
+.dec .opt { background:#131920; border-color:#2e3843; transition:border-color .15s, background .15s, opacity .25s; }
+.dec .opt:hover:not(:disabled) { border-color:#9a7640; background:#18202a; }
+.dec .opt:focus-visible { outline:2px solid #f0c27e; outline-offset:1px; }
+.dec .opt.def b em { color:#d9b47a; }
 /* plain-language terms */
-.inl[data-term] { border-bottom:1px dotted #8f9caa; cursor:help; color:inherit; background:none; padding:3px 0; font:inherit; }
+.inl[data-term] { text-decoration:underline dotted #8f9caa; text-decoration-thickness:1px; text-underline-offset:3px; cursor:help; color:inherit; background:none; padding:3px 0; font:inherit; transition:color .15s, text-decoration-color .15s; }
+.inl[data-term]:hover, .inl[data-term].on { color:var(--ink); text-decoration-color:var(--ink); }
 .inl[data-term]:focus-visible { outline:2px solid var(--cap); outline-offset:1px; border-radius:2px; }
 #eratrack .estep[data-term] { cursor:help; }
 #eratrack .estep[data-term] .en { text-decoration:underline dotted #8f9caa; text-underline-offset:3px; }
+#eratrack .estep[data-term]:hover .en { text-decoration-color:var(--ink); }
+#termpop.over { z-index:60; }
 #termpop .openq { margin:8px 0 0; padding-top:7px; border-top:1px solid var(--line); color:#c3ccd5; }
 #termpop .openq b { display:block; color:var(--dim); font-size:11px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; margin-bottom:2px; }
 #termpop .tx { margin:6px 0 0; color:var(--mute); }
 .to-lead { margin:0 0 8px; font-size:13px; line-height:24px; color:#c3ccd5; }
-#landing .land-terms { margin:-10px 0 26px; max-width:38em; }
-#landing .lt-k { font-size:12.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--dim); margin-bottom:8px; }
-#landing .lt-row { display:flex; flex-wrap:wrap; gap:8px; }
-#landing .lt { height:34px; padding:0 12px; border:1px solid #2c3845; border-radius:99px; background:#0f141a; color:#d7dee6; font:inherit; font-size:13.5px; cursor:help; }
-#landing .lt:hover { border-color:#56677a; background:#151c24; }
-#landing .lt:focus-visible { outline:2px solid var(--cap); outline-offset:2px; }
-#landing .lt-note { margin:8px 0 0; font-size:13px; color:var(--dim); line-height:1.45; }
-/* first-visit tour: an in-flow callout placed right above what it describes, so it never covers it */
-#tour { margin:0 0 2px; padding:13px 15px 11px; border:1px solid #3a5470; border-radius:12px; background:linear-gradient(180deg,#1a2836 0%,#131c26 100%); }
+/* terms you'll hear: a quiet row on the landing page and in the menu */
+.land-terms { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; }
+#landing .land-terms { margin:-12px 0 26px; max-width:38em; }
+.lt-k { font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); }
+.lt-row { display:flex; flex-wrap:wrap; gap:6px; }
+.lt { height:30px; padding:0 11px; border:1px solid #26313c; border-radius:99px; background:transparent; color:#c9d2db; font:inherit; font-size:13px; cursor:help; transition:border-color .15s, background .15s, color .15s; }
+.lt:hover, .lt.on { border-color:#56677a; background:#151c24; color:var(--ink); }
+.lt:focus-visible { outline:2px solid var(--cap); outline-offset:2px; }
+.menu-terms { margin:4px 0 10px; }
+/* first-visit tour: an in-flow callout right above what it describes, with a caret pointing at it */
+#tour { position:relative; margin:0 0 8px; padding:13px 15px 12px; border:1px solid #3a5470; border-radius:12px; background:linear-gradient(180deg,#1a2836 0%,#131c26 100%); box-shadow:0 8px 24px rgba(0,0,0,.28); }
+#tour::after { content:""; position:absolute; left:var(--cx, 28px); bottom:-7px; width:12px; height:12px; background:#131c26; border:1px solid #3a5470; border-top:0; border-left:0; transform:translateX(-50%) rotate(45deg); }
+#tour.up::after { bottom:auto; top:-7px; background:#1a2836; border:1px solid #3a5470; border-right:0; border-bottom:0; }
 #wrap > #tour { grid-column:1 / -1; }
 #tour[hidden] { display:none !important; }
 #tour:focus { outline:none; }
 #tour .kick { color:#9eb4c8; margin:0 0 6px; letter-spacing:.1em; }
 #tour p { margin:0; font-size:14.5px; line-height:1.45; color:#e8eef4; }
 #tour p b { color:#c5d8ff; font-weight:650; }
-#tour .foot { margin-top:10px; display:flex; gap:12px; align-items:center; }
+#tour .foot { margin-top:12px; display:flex; gap:14px; align-items:center; }
+#tour #tour-next { min-width:76px; height:34px; padding:0 16px; font-weight:600; color:#0b1220; background:#a9c6ff; border-color:#a9c6ff; }
+#tour #tour-next:hover { background:#c2d6ff; border-color:#c2d6ff; }
+#tour #tour-next:focus-visible { outline:2px solid #e8eef4; outline-offset:2px; }
 #tour #tour-skip { background:none; border:0; color:#b4bfca; cursor:pointer; padding:4px 0; font-size:13px; text-decoration:underline; text-decoration-color:#4a5662; text-underline-offset:3px; }
-.tour-t { outline:2px solid #6f97d6 !important; outline-offset:3px; border-radius:12px; }
-#status .tour-t { outline-offset:-2px; border-radius:8px; }
+#tour .dots { margin-left:auto; display:flex; gap:5px; }
+#tour .dots i { width:6px; height:6px; border-radius:50%; background:#33465a; }
+#tour .dots i.on { background:#a9c6ff; }
+.tour-t { outline:2px solid #8cb2ff !important; outline-offset:3px; border-radius:12px; }
+#status .tour-t { outline-offset:-2px; border-radius:8px; background:rgba(140,178,255,.07); }
 @media (prefers-reduced-motion: no-preference) { .tour-t { transition:outline-color .2s; } }
-@media (pointer:coarse) { #tour .tb, #tour #tour-skip, #landing .lt { min-height:44px; } #tour #tour-skip { display:inline-flex; align-items:center; padding:0 10px; } }
+@media (pointer:coarse) { #tour #tour-next, #tour #tour-skip, .lt { min-height:44px; } #tour #tour-skip { display:inline-flex; align-items:center; padding:0 10px; } }
+/* phones */
+.lv-dock { display:none; margin:0; }
 @media (max-width:760px) {
   #p-levers #hire, #p-levers #comp, #p-levers #dc { display:none; }
-  .panel.act { box-shadow:inset 3px 0 0 #4a72b0; }
   .mode { font-size:12px; height:19px; }
-  .lv-h, .lv-lead, #landing .lt-k, #landing .lt-note, .panel-h h2, #cutrow-k .tb small { font-size:12.5px !important; }
+  .lv-h, .lv-lead, .lt-k, .panel-h h2, #p-levers .lv-cut .tb small, .lv-u { font-size:12.5px !important; }
   .panel-h h2 { font-size:12px !important; letter-spacing:.06em !important; }
-  #landing .land-terms { margin:-6px 0 22px; }
+  #landing .land-terms { margin:-8px 0 22px; }
+  .lt-k { flex-basis:100%; }
+  .lt { padding:0 10px; }
+  #tour .dots i { width:7px; height:7px; }
 }
-.lv-dock { display:none; margin:2px 0 4px; }
-@media (max-width:760px) { .lv-dock { display:block; font-size:12.5px; } }
-@media (max-width:760px) and (max-height:620px) and (orientation:portrait) { .lv-dock { display:none !important; } }
-@media (orientation:landscape) and (max-height:500px) and (max-width:760px) { .lv-dock { display:none !important; } }
-@media (max-width:760px) and (max-height:620px) and (orientation:portrait) { #p-levers .res .buy, #p-levers #hire, #p-levers #comp, #p-levers #dc { display:inline-block; } }
-@media (orientation:landscape) and (max-height:500px) and (max-width:760px) { #p-levers .res .buy, #p-levers #hire, #p-levers #comp, #p-levers #dc { display:inline-block; } }
-
-/* v19 fix: touch targets and small text on touch screens.
-   The AGI and ASI steps of the era track are dotted links now, so on touch screens the track is 44px tall and those two steps at least 44px wide
-   (the other steps shrink a little; no overflow at 320). The RSI line is a <p>, so its inline link gets the inline-link allowance (20px).
-   The "Open question" label in an explainer is 12px on phones and touch screens. */
+/* phones with the bottom dock: staff and compute sit side by side, since their buttons live in the dock */
+@media (max-width:760px) and (min-height:621px) and (orientation:portrait) {
+  .lv-pair { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:14px; border-bottom:1px solid var(--line); }
+  .lv-pair > .lv-group { border-top:0; padding-bottom:8px; }
+  #p-levers .lv-lead + .lv-pair > .lv-group { padding-top:6px; }
+  .lv-pair > .lv-group + .lv-group { border-left:1px solid var(--line); padding-left:14px; }
+  .lv-pair .lv-cut { flex-direction:column; }
+  .lv-pair .lv-cut .tb small { display:none !important; }
+  .lv-dock { display:block; grid-column:1 / -1; padding:0 0 10px; font-size:12.5px; }
+}
+/* short phones (no dock): the buy buttons come back into the panel */
+@media (max-width:760px) and (max-height:620px) and (orientation:portrait), (orientation:landscape) and (max-height:500px) and (max-width:760px) {
+  #p-levers #hire, #p-levers #comp, #p-levers #dc { display:inline-block; }
+}
+/* touch: the AGI and ASI steps of the era track are links, so the track is 44px tall and those steps at least 44px wide.
+   The RSI line is a <p>, so its inline link gets the inline-link allowance. */
 @media (pointer:coarse) {
   #eratrack .estep { min-height:44px; }
   #eratrack .estep[data-term] { min-width:44px; }
@@ -1649,41 +1688,40 @@ p#rsi { margin-bottom:0; }
 <div id="wrap" role="main">
   <div id="lostcard" hidden role="region" aria-label="Control lost"></div>
   <div id="brief" hidden></div>
-  <div id="tour" hidden role="dialog" aria-modal="false" aria-labelledby="tour-st" aria-describedby="tour-tx" tabindex="-1"><div class="kick" id="tour-st">Tour · 1 of 4</div><p id="tour-tx"></p><div class="foot"><button type="button" class="tb ok" id="tour-next">Next</button><button type="button" class="lnk" id="tour-skip">Skip tour</button></div></div>
+  <div id="tour" hidden role="dialog" aria-modal="false" aria-labelledby="tour-st" aria-describedby="tour-tx" tabindex="-1"><div class="kick" id="tour-st">Tour · 1 of 4</div><p id="tour-tx"></p><div class="foot"><button type="button" class="tb ok" id="tour-next">Next</button><button type="button" class="lnk" id="tour-skip">Skip tour</button><span class="dots" id="tour-dots" aria-hidden="true"></span></div></div>
   <div id="coachcard" hidden><div class="kick" id="coachcard-st">Tutorial</div><p id="coachcard-tx"></p><div class="foot"><button type="button" class="tb ok" id="coachcard-ok">Got it</button><button type="button" class="lnk" id="coachcard-skip">Skip tutorial</button></div></div>
   <div class="col" id="left">
     <div class="panel act" id="p-levers" data-sec="lab" role="region" aria-labelledby="lv-title">
       <h2><span id="lv-title">Your levers</span><span class="mode act" aria-hidden="true">Act</span><button type="button" class="info" data-term="levers" aria-label="About your levers"></button></h2>
       <p class="lv-lead">Everything you can change. The rest of the screen shows what happens.</p>
-      <div class="lv-group" id="lv-staff">
-        <h3 class="lv-h"><span>Staff</span><button type="button" class="info" data-term="researchers" aria-label="About researchers"></button></h3>
-        <div class="res">
-          <div class="row"><div><div class="sub">Researchers</div><div class="v num" id="R">4</div></div>
-          <button class="buy" id="hire"><span>Hire</span><small class="num" id="hirec"></small></button></div>
+      <div class="lv-pair">
+        <div class="lv-group" id="lv-staff">
+          <div class="res"><div class="row">
+            <div class="lv-k"><h3 class="lv-h"><span>Staff</span><button type="button" class="info" data-term="researchers" aria-label="About researchers"></button></h3><div class="lv-v"><span class="v num" id="R">4</span> <span class="lv-u">researchers</span></div></div>
+            <button class="buy" id="hire"><span>Hire</span><small class="num" id="hirec"></small></button></div>
+          </div>
+          <div class="ctl lv-cut" id="cutrow">
+            <button type="button" class="tb" data-act="layoff">Let staff go<small>Cut a hiring round to lower burn</small></button>
+          </div>
         </div>
-        <p class="sub lv-dock">Hire and add compute from the bar at the bottom of the screen.</p>
-        <div class="ctl" id="cutrow">
-          <button type="button" class="tb" data-act="layoff">Let staff go<small>Cut a hiring round to lower burn</small></button>
+        <div class="lv-group" id="lv-compute">
+          <div class="res"><div class="row">
+            <div class="lv-k"><h3 class="lv-h"><span>Compute</span><button type="button" class="info" data-term="compute" aria-label="About compute"></button></h3><div class="lv-v"><span class="v num" id="K">4</span> <span class="lv-u">owned</span></div></div>
+            <button class="buy" id="comp"><span>Add compute</span><small class="num" id="compc"></small></button></div>
+            <div class="sub" id="kwarn"></div>
+          </div>
+          <div class="ctl lv-cut" id="cutrow-k">
+            <button type="button" class="tb" data-act="release">Release compute<small>Sell some clusters back, at a discount</small></button>
+          </div>
         </div>
-      </div>
-      <div class="lv-group" id="lv-compute">
-        <h3 class="lv-h"><span>Compute</span><button type="button" class="info" data-term="compute" aria-label="About compute"></button></h3>
-        <div class="res">
-          <div class="row"><div><div class="sub">Owned</div><div class="v num" id="K">4</div></div>
-          <button class="buy" id="comp"><span>Add compute</span><small class="num" id="compc"></small></button></div>
-          <div class="sub" id="kwarn"></div>
-        </div>
-        <div class="ctl" id="cutrow-k">
-          <button type="button" class="tb" data-act="release">Release compute<small>Sell some clusters back, at a discount</small></button>
-        </div>
+        <p class="sub lv-dock">Hire and buy compute from the bar below.</p>
       </div>
       <div class="lv-group" id="power" style="display:none">
-        <h3 class="lv-h"><span>Power</span><button type="button" class="info" data-term="power" aria-label="About power and datacenters"></button></h3>
-        <div class="row"><div style="min-width:0"><div class="sub">Powered compute</div><div class="num" id="pw"></div></div>
+        <div class="row"><div class="lv-k"><h3 class="lv-h"><span>Power</span><button type="button" class="info" data-term="power" aria-label="About power and datacenters"></button></h3><div class="num" id="pw"></div></div>
         <button class="buy" id="dc"><span>Build datacenter</span><small class="num" id="dcc"></small></button></div>
         <div class="bar" id="pwbar"><b></b><i></i></div>
-        <div class="sub" id="dcsites" style="margin-top:5px"></div>
-        <div class="sub" id="pwnote" style="margin-top:5px"></div>
+        <div class="sub" id="dcsites"></div>
+        <div class="sub" id="pwnote"></div>
       </div>
       <div class="lv-group" id="p-split">
         <h3 class="lv-h"><span>Research split</span><button type="button" class="info" data-term="split" aria-label="About the research split"></button></h3>
@@ -1789,7 +1827,7 @@ p#rsi { margin-bottom:0; }
       <div class="lf-key"><span><i class="k-cap"></i>Capability</span><span><i class="k-safe"></i>Alignment, as tested</span><span><i class="k-ctrl"></i>Control</span><span><i class="k-riv"></i>Leading rival</span></div>
       <figcaption>Self-improvement began in Mar 2027. Control was lost in Jun 2028, with measured alignment within a point of capability. The run ended in Sep 2028 with humanity sidelined: the true gap missed the test by 0.23, a near miss.</figcaption>
     </figure>
-    <div class="land-terms" id="land-terms" role="group" aria-labelledby="lt-k"><div class="lt-k" id="lt-k">Terms you'll hear</div><div class="lt-row"><button type="button" class="lt" data-term="agi">AGI</button><button type="button" class="lt" data-term="asi">ASI</button><button type="button" class="lt" data-term="rsi">RSI</button><button type="button" class="lt" data-term="xrisk">X-risk</button><button type="button" class="lt" data-term="lossctl">Loss of control</button></div><p class="lt-note">Each opens a plain definition and the open questions on both sides.</p></div>
+    <div class="land-terms" id="land-terms" role="group" aria-labelledby="lt-k"><div class="lt-k" id="lt-k">Terms you'll hear</div><div class="lt-row"><button type="button" class="lt" data-term="agi">AGI</button><button type="button" class="lt" data-term="asi">ASI</button><button type="button" class="lt" data-term="rsi">RSI</button><button type="button" class="lt" data-term="xrisk">X-risk</button><button type="button" class="lt" data-term="lossctl">Loss of control</button></div></div>
     <div id="land-share" hidden></div>
     <div class="docs" id="land-docs"></div>
     <div class="land-actions">
