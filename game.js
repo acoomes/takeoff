@@ -516,8 +516,9 @@ function renderCoach() {
     if ($('coachcard-tx')) $('coachcard-tx').innerHTML = st.tx;
   }
   var tg = $(st.t);
-    if (window.innerWidth < 760 && st.t === 'hire') tg = document.querySelector('#dock [data-act=hire]') || tg;
-    if (window.innerWidth < 760 && st.t === 'comp') tg = document.querySelector('#dock [data-act=comp]') || tg;
+    var dockOn = $('dock') && getComputedStyle($('dock')).display !== 'none';   // v20: phones have no dock; the levers' own buttons are the targets
+    if (dockOn && st.t === 'hire') tg = document.querySelector('#dock [data-act=hire]') || tg;
+    if (dockOn && st.t === 'comp') tg = document.querySelector('#dock [data-act=comp]') || tg;
     if (tg) {
       var sec = 'lab';
       if (st.t === 'p-prog') sec = 'prog';
@@ -558,20 +559,22 @@ function showTourStep() {
   [].forEach.call(document.querySelectorAll('.tour-t'), function (n) { n.classList.remove('tour-t'); });
   showTab(st.tab);
   // in flow, right above the target; a target in the fixed header gets the callout at the top of the page
-  var host = tg.closest('#chrome') ? null : tg;
-  if (host) host.parentNode.insertBefore(el, host); else $('wrap').insertBefore(el, $('wrap').firstChild);
+  var host = tg.closest('#chrome') ? null : tg, flt = isLock();
+  if (flt) { if (el.parentNode !== $('wrap')) $('wrap').insertBefore(el, $('wrap').firstChild); host = null; el.classList.add('float'); }   // v20: on a locked desktop the callout floats beside its target
+  else { clearFloat(el); if (host) host.parentNode.insertBefore(el, host); else $('wrap').insertBefore(el, $('wrap').firstChild); }
   $('tour-st').textContent = 'Tour · ' + (tour.i + 1) + ' of ' + TOUR.length;
   $('tour-tx').innerHTML = st.tx;
   $('tour-next').textContent = tour.i === TOUR.length - 1 ? 'Done' : 'Next';
   var dots = $('tour-dots'); if (dots) dots.innerHTML = TOUR.map(function (x, i) { return '<i' + (i <= tour.i ? ' class="on"' : '') + '></i>'; }).join('');
-  el.classList.toggle('up', !host);   // the caret points down at a panel below, or up at a readout in the header
+  el.classList.toggle('up', !host && !flt);   // the caret points down at a panel below, or up at a readout in the header
   // a target moved with CSS order (the inbox on tablets) takes the callout with it
   el.style.order = host ? getComputedStyle(host).order : '';
   el.hidden = false; tg.classList.add('tour-t');
   var chromeH = ($('chrome') && $('chrome').getBoundingClientRect().height) || 0;
   requestAnimationFrame(function () {
     if (!tour.on) return;
-    if (!host) {
+    if (flt) { floatNear(el, tg); }
+    else if (!host) {
       try { window.scrollTo(0, 0); } catch (e) {}
       var er = el.getBoundingClientRect(), tr = tg.getBoundingClientRect();
       el.style.setProperty('--cx', Math.round(Math.max(20, Math.min(er.width - 20, tr.left + Math.min(tr.width / 2, 48) - er.left))) + 'px');
@@ -587,7 +590,7 @@ function endTour(done) {
   var el = $('tour'), wasOn = tour.on;
   tour.on = false;
   [].forEach.call(document.querySelectorAll('.tour-t'), function (n) { n.classList.remove('tour-t'); });
-  if (el) { el.hidden = true; el.style.order = ''; var c = $('coachcard'); if (c && c.parentNode) c.parentNode.insertBefore(el, c); }
+  if (el) { el.hidden = true; el.style.order = ''; clearFloat(el); var c = $('coachcard'); if (c && c.parentNode) c.parentNode.insertBefore(el, c); }
   if (!wasOn) return;
   opts.tourDone = done ? 'done' : 'skipped'; saveOpts();
   showTab('lab'); paused = tour.wasPaused; renderTop(); renderAll(true);
@@ -1080,7 +1083,6 @@ function renderTop() {
   [].forEach.call($('speed').children, function (b) { var on = +b.dataset.s === speed; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', 'Speed ' + b.dataset.s + '×'); });
   $('snd').innerHTML = snd.on ? '<span aria-hidden="true">♪</span><span class="lb"> on</span>' : '<span aria-hidden="true">♪</span><span class="lb"> off</span>'; $('snd').setAttribute('aria-pressed', snd.on ? 'true' : 'false'); $('snd').setAttribute('aria-label', snd.on ? 'Sound on' : 'Sound off'); $('snd').style.opacity = snd.on ? 1 : 0.7; $('snd').classList.toggle('on', snd.on);
   var n = s.inbox.length; $('ibadge').textContent = n + (n === 1 ? ' decision' : ' decisions'); $('ibadge').classList.toggle('show', n > 0 && !s.ended); $('hdr').classList.toggle('has-inbox', n > 0 && !s.ended);
-  var nc = $('navcnt'); if (nc) { nc.textContent = n; nc.classList.toggle('show', n > 0 && !s.ended); }
   applyFolds();
 }
 function showTab(tab) {
@@ -1095,7 +1097,7 @@ function applyFolds() {
   ui.folded = ui.folded || {};
   ['rivals', 'labor', 'news', 'agents'].forEach(function (id) {
     var el = $('p-' + id); if (!el) return;
-    var on = !!ui.folded[id];
+    var on = !!ui.folded[id] && !el.closest('#world');   // v20: world readouts are tabs, so they never fold
     el.classList.toggle('is-fold', on);
     var b = el.querySelector('.fold'); if (b) b.setAttribute('aria-expanded', on ? 'false' : 'true');
   });
@@ -1854,7 +1856,7 @@ function renderInbox(force) {
 var lastProj = '';
 function renderProjects(force) {
   var vis = S.PROJECTS.filter(function (p) { return S.visible(s, p); });
-  vis.sort(function (a, b) { return a.minL - b.minL; });
+  vis.sort(function (a, b) { return (S.canBuy(s, b.id) ? 1 : 0) - (S.canBuy(s, a.id) ? 1 : 0) || a.minL - b.minL; });   // v20: what you can fund now comes first
   var key = vis.map(function (p) { return p.id + (S.canBuy(s, p.id) ? 1 : 0) + (s.L >= p.minL ? 1 : 0); }).join(',') + '|' + Math.floor(s.L * 10) + (s.ended ? 'e' : '') + (s.summitAt != null ? 's' : '') + (s.treaty ? 't' : '') + (gateState() ? 'G' + gateState().cap : '') + '|m' + Math.floor(s.money * 10);
   var openIds = {}; [].forEach.call(document.querySelectorAll('.pj.open'), function (n) { openIds[n.dataset.id] = 1; });
   if (key !== lastProj || force) {
@@ -1933,7 +1935,7 @@ function openNewsTicker() {
   if (tickerShown()) { setTickOpen(true); var b = $('tick-toggle'); if (b) b.focus({ preventScroll: true }); return; }
   var n = $('p-news'); if (!n) return;
   if (getComputedStyle(document.getElementById('nav')).display !== 'none') showTab('world');
-  ui.folded = ui.folded || {}; ui.folded.news = false; applyFolds();
+  ui.folded = ui.folded || {}; ui.folded.news = false; applyFolds(); setWorldTab('news');
   try { n.scrollIntoView({ block: 'start' }); } catch (e) { n.scrollIntoView(); }
 }
 function renderTakeoff() {
@@ -1960,34 +1962,33 @@ function renderTakeoff() {
   var pill = s.flags.controlLost ? ['lost', 'Control is gone'] : s.flags.killed || s.hold ? ['held', 'Takeoff, held'] : ['run', 'Self-improvement running'];
   var h = '<div class="to-head"><span class="to-pill ' + pill[0] + '">' + pill[1] + '</span><span class="' + etaCls + '">' + etaShort + '</span></div>';
   var lc = '<span class="inl" data-term="lossctl" role="button" tabindex="0">loss of control</span>', xr = '<span class="inl" data-term="xrisk" role="button" tabindex="0">human extinction</span>';
-  h += '<p class="to-lead">' + (s.flags.controlLost ? 'Control is gone: this was ' + lc + '. Alignment alone now sets the outcome, up to ' + xr + '.' : 'AI is now improving AI, so progress compounds. If control falls to 2, that is ' + lc + ', and it does not come back. From then on, alignment alone sets the outcome, up to ' + xr + '.') + '</p>';
-  h += '<p class="to-lede">Two numbers decide how this ends: <b>control</b>, and the <b>true gap</b> when control runs out.</p>';
+  var lead = '<p class="to-lead">' + (s.flags.controlLost ? 'Control is gone: this was ' + lc + '. Alignment alone now sets the outcome, up to ' + xr + '.' : 'AI is now improving AI, so progress compounds. If control falls to 2, that is ' + lc + ', and it does not come back. From then on, alignment alone sets the outcome, up to ' + xr + '.') + '</p>';
+  lead += '<p class="to-lede">Two numbers decide how this ends: <b>control</b>, and the <b>true gap</b> when control runs out.</p>';
   var tb = S.testBar(s), mx = Math.max(2, sl * 2.2, g + u + 0.3, tb.bar * 1.6);
   function pc(v) { return Math.max(0, Math.min(100, v / mx * 100)); }
   function row(k, val, bar, note, cls, term) {
     return '<div class="to-row ' + (cls || '') + '"' + (term ? ' data-term="' + term + '" role="button" tabindex="0"' : '') + '><div class="to-k">' + k + '</div><div class="to-v num">' + val + '</div><div class="to-bar">' + bar + '</div><div class="to-n">' + note + '</div></div>';
   }
-  h += '<div class="to-rows">';
+  var rows = {};
   if (s.flags.controlLost) {
-    h += row('Control', '0', '<span class="to-track"><b style="width:0"></b><s style="left:20%"></s></span>', 'Lost. Nothing brings it back; raising alignment does not.', 'bad', 'control');
+    rows.c = row('Control', '0', '<span class="to-track"><b style="width:0"></b><s style="left:20%"></s></span>', 'Lost. Nothing brings it back; raising alignment does not.', 'bad', 'control');
   } else {
-    h += row('Control', C.toFixed(2) + '<small>/10</small>', '<span class="to-track"><b style="width:' + C * 10 + '%;background:' + (C < 3.5 ? 'var(--bad)' : C < 5 ? 'var(--warn)' : 'var(--ctrl)') + '"></b><s style="left:20%" title="lost at 2"></s></span>', 'lost at 2 · falls faster now', C < 3.5 ? 'bad' : C < 5 ? 'warn' : '', 'control');
+    rows.c = row('Control', C.toFixed(2) + '<small>/10</small>', '<span class="to-track"><b style="width:' + C * 10 + '%;background:' + (C < 3.5 ? 'var(--bad)' : C < 5 ? 'var(--warn)' : 'var(--ctrl)') + '"></b><s style="left:20%" title="lost at 2"></s></span>', 'lost at 2 · falls faster now', C < 3.5 ? 'bad' : C < 5 ? 'warn' : '', 'control');
   }
   var over = g - sl;
-  h += row('Gap you can measure', (g >= 0 ? '+' : '') + g.toFixed(2), '<span class="to-track"><b style="width:' + pc(g) + '%;background:' + (over > 0 ? 'var(--bad)' : 'var(--cap)') + '"></b><s style="left:' + pc(sl) + '%"></s></span>', 'limit ' + sl.toFixed(2) + ' · ' + (over > 0 ? over.toFixed(2) + ' over' : (-over).toFixed(2) + ' to spare') + ' — shapes incidents now', over > 0 ? 'bad' : '', 'gap');
+  rows.g = row('Gap you can measure', (g >= 0 ? '+' : '') + g.toFixed(2), '<span class="to-track"><b style="width:' + pc(g) + '%;background:' + (over > 0 ? 'var(--bad)' : 'var(--cap)') + '"></b><s style="left:' + pc(sl) + '%"></s></span>', 'limit ' + sl.toFixed(2) + ' · ' + (over > 0 ? over.toFixed(2) + ' over' : (-over).toFixed(2) + ' to spare') + ' — shapes incidents now', over > 0 ? 'bad' : '', 'gap');
   var lo = Math.max(0, g - u), hi = g + u, pass = hi <= tb.bar ? 'likely to pass' : lo > tb.bar ? 'likely to fail' : 'could go either way';
-  h += row(s.flags.controlLost ? 'True-gap test (taken)' : 'True-gap test at loss of control', '≤ ' + tb.bar.toFixed(2), '<span class="to-track test"><i style="left:' + pc(lo) + '%;width:' + Math.max(1.5, pc(hi) - pc(lo)) + '%"></i><s style="left:' + pc(tb.bar) + '%"></s></span>', s.flags.controlLost ? 'Already decided; revealed when the run ends.' : 'your estimate of the true gap: ' + lo.toFixed(2) + '–' + hi.toFixed(2) + ' · ' + pass + (tb.bar < 0.78 ? ' · more safety programs loosen it to ≤ ' + (tb.depth >= 3 ? '0.78' : '0.70') : ''), s.flags.controlLost ? '' : hi <= tb.bar ? 'ok' : lo > tb.bar ? 'bad' : 'warn', 'gap');
+  rows.t = row(s.flags.controlLost ? 'True-gap test (taken)' : 'True-gap test at loss of control', '≤ ' + tb.bar.toFixed(2), '<span class="to-track test"><i style="left:' + pc(lo) + '%;width:' + Math.max(1.5, pc(hi) - pc(lo)) + '%"></i><s style="left:' + pc(tb.bar) + '%"></s></span>', s.flags.controlLost ? 'Already decided; revealed when the run ends.' : 'your estimate of the true gap: ' + lo.toFixed(2) + '–' + hi.toFixed(2) + ' · ' + pass + (tb.bar < 0.78 ? ' · more safety programs loosen it to ≤ ' + (tb.depth >= 3 ? '0.78' : '0.70') : ''), s.flags.controlLost ? '' : hi <= tb.bar ? 'ok' : lo > tb.bar ? 'bad' : 'warn', 'gap');
   var R = S.sevRange(s), worst = R.tiers[R.tiers.length - 1];
-  h += '<div class="to-row to-stake w-' + worst + '" data-term="severity" role="button" tabindex="0"><div class="to-k">' + (s.flags.controlLost ? 'At stake (decided)' : 'If control were lost now') + '</div><div class="to-v">' + (worst === 'pass' ? 'likely passes' : 'up to ' + worst) + '</div><div class="to-bar">' + sevScale(R, 'mini') + '</div><div class="to-n">your estimate spans ' + esc(tierSpan(R)) + ' · past a true gap of ' + R.severe.toFixed(2) + ', people do not survive</div></div>';
-  h += row('AI research labor', (am >= 10 ? Math.round(am) : am.toFixed(1)) + '×', '', 'your staff\'s output, added by AI' + (s.flags.sandboxed ? ' · sandboxed' : ''), '');
-  h += '</div>';
+  rows.k = '<div class="to-row to-stake w-' + worst + '" data-term="severity" role="button" tabindex="0"><div class="to-k">' + (s.flags.controlLost ? 'At stake (decided)' : 'If control were lost now') + '</div><div class="to-v">' + (worst === 'pass' ? 'likely passes' : 'up to ' + worst) + '</div><div class="to-bar">' + sevScale(R, 'mini') + '</div><div class="to-n">your estimate spans ' + esc(tierSpan(R)) + ' · past a true gap of ' + R.severe.toFixed(2) + ', people do not survive</div></div>';
+  rows.l = row('AI research labor', (am >= 10 ? Math.round(am) : am.toFixed(1)) + '×', '', 'your staff\'s output, added by AI' + (s.flags.sandboxed ? ' · sandboxed' : ''), '');
   var chips = [];
   var halt = S.growthHaltReason(s); if (halt) chips.push(['warn', halt]);
   if ((s.hold || s.treaty) && (s.overhang || 0) > 0.4) chips.push(['warn', 'A pause is stacking unused compute. Training runs hot if it resumes.']);
   else if ((s.flags.overhangBoost || 0) > 0 && (!s.flags.overhangUntil || s.t < s.flags.overhangUntil)) chips.push(['warn', 'Training is running hot off a pause.']);
   var hint = takeoffHintText(); if (hint) chips.push(['', hint]);
   if (S.drift(s) > 0.01) chips.push(['', 'Value drift is also widening the true gap.']);
-  if (chips.length) h += '<div class="to-chips">' + chips.map(function (c) { return '<span class="hintchip ' + c[0] + '">' + esc(c[1]) + '</span>'; }).join('') + '</div>';
+  var chipsH = ''; if (chips.length) chipsH = '<div class="to-chips">' + chips.map(function (c) { return '<span class="hintchip ' + c[0] + '">' + esc(c[1]) + '</span>'; }).join('') + '</div>';
   function btn(id, label, armed) {
     var c = S.controlCost(s, id), o = S.controlOdds(s, id);
     var dis = armed || s.money < c || !!s.ended || (id !== 'kill' && s.flags.killed);
@@ -1995,6 +1996,8 @@ function renderTakeoff() {
     var meta = armed ? (s.flags.tripFailed && id === 'tripwire' || s.flags.killFailed && id === 'kill' ? 'failed' : 'in place') : fm(c) + ' · fails ~' + Math.round(o * 100) + '%';
     return '<button type="button" class="tb lever' + (armed ? ' on' : '') + (!dis && !armed ? ' can' : '') + '" data-ctl="' + id + '"' + (dis ? ' disabled' : '') + ' title="' + esc(copy) + '"><span class="t1"><b>' + label + '</b><em class="num">' + meta + '</em></span><small>' + esc(short) + '</small></button>';
   }
+  // v20: the summary and the containment levers come first; the rest sits in a drawer
+  h += '<div class="to-rows to-front">' + rows.c + rows.k + '</div>';
   h += '<div class="kick to-kick">Containment <span>' + esc(S.containEffNote(s)) + '</span></div>';
   h += '<div class="ctl to-tools">';
   h += btn('tripwire', 'Arm tripwire', !!s.flags.tripwire);
@@ -2003,8 +2006,11 @@ function renderTakeoff() {
   h += '</div>';
   if (s.flags.sandboxBroke) h += '<div class="warnline">The sandbox did not hold.</div>';
   var lv = S.controlLevers(s), nOn = lv.filter(function (x) { return x.on && x.d.charAt(0) === '+'; }).length;
-  h += '<details class="to-more"' + (ui.toMore ? ' open' : '') + '><summary>What slows control loss <span class="sub">' + nOn + ' active</span>' + '<span class="fold-cue" aria-hidden="true"><span class="fold-word"></span><i class="chev"></i></span>' + '</summary><ul class="to-levers">' + lv.map(function (x) { return '<li class="' + (x.on ? 'y' : '') + (x.d.charAt(0) !== '+' ? ' neg' : '') + '"><i>' + (x.on ? '✓' : '○') + '</i><span>' + esc(x.name) + '</span><em class="num">' + x.d + '</em></li>'; }).join('') + '</ul><p class="sub">These slow the slide; none of them rewinds it. Measured alignment does not restore control.</p></details>';
-  if (h !== renderTakeoff.last) { $('tbody').innerHTML = h; renderTakeoff.last = h; var dm = $('tbody').querySelector('.to-more'); if (dm) dm.addEventListener('toggle', function () { ui.toMore = dm.open; }); }
+  var more = '<details class="to-more"' + (ui.toMore ? ' open' : '') + '><summary>What slows control loss <span class="sub">' + nOn + ' active</span>' + '<span class="fold-cue" aria-hidden="true"><span class="fold-word"></span><i class="chev"></i></span>' + '</summary><ul class="to-levers">' + lv.map(function (x) { return '<li class="' + (x.on ? 'y' : '') + (x.d.charAt(0) !== '+' ? ' neg' : '') + '"><i>' + (x.on ? '✓' : '○') + '</i><span>' + esc(x.name) + '</span><em class="num">' + x.d + '</em></li>'; }).join('') + '</ul><p class="sub">These slow the slide; none of them rewinds it. Measured alignment does not restore control.</p></details>';
+  var dOpen = !!ui.toDrawer;   // closed until the player opens it
+  h += '<details class="to-drawer"' + (dOpen ? ' open' : '') + '><summary>Gap, test and what slows the slide' + '<span class="fold-cue" aria-hidden="true"><span class="fold-word"></span><i class="chev"></i></span>' + '</summary>' + lead + '<div class="to-rows">' + rows.g + rows.t + rows.l + '</div>' + chipsH + more + '</details>';
+  var hk = h.replace(/<details class="to-(drawer|more)" open>/g, '<details class="to-$1">');   // toggling a drawer is not a reason to rebuild (and drop focus)
+  if (hk !== renderTakeoff.last) { $('tbody').innerHTML = h; renderTakeoff.last = hk; var dm = $('tbody').querySelector('.to-more'); if (dm) dm.addEventListener('toggle', function () { ui.toMore = dm.open; }); var dd = $('tbody').querySelector('.to-drawer'); if (dd) dd.addEventListener('toggle', function (e) { if (e.target === dd) ui.toDrawer = dd.open; }); }
 }
 function renderAgents() {
   var el = $('p-agents'); if (!el) return;
@@ -2161,12 +2167,15 @@ function syncScrollPad() {
     var ticker = $('ticker');
     if (ticker && getComputedStyle(ticker).display !== 'none') bottom += ticker.getBoundingClientRect().height;
   }
+  if (window.innerWidth <= 760) { [$('coachcard'), $('brief')].forEach(function (c) { if (c && !c.hidden && getComputedStyle(c).position === 'fixed') bottom += c.getBoundingClientRect().height + 8; }); }   // v20: floating tutorial cards on phones
+  var tkb = $('ticker') && $('ticker').querySelector('.tick-bar'); if (tkb) document.documentElement.style.setProperty('--tickH', Math.ceil(tkb.getBoundingClientRect().height) + 'px');
   document.documentElement.style.scrollPaddingTop = top + 'px';
   document.documentElement.style.setProperty('--chromeH', top + 'px');
   document.documentElement.style.scrollPaddingBottom = bottom + 'px';
   // v18.2: the page always ends above the fixed bars (dock, tabs, ticker), whatever height they wrap to
   var wrap = $('wrap');
-  if (wrap) {
+  if (wrap && isLock()) { wrap.style.paddingBottom = ''; }   // v20: the locked desktop sizes itself in CSS
+  else if (wrap) {
     wrap.style.paddingBottom = '';
     var have = parseFloat(getComputedStyle(wrap).paddingBottom) || 0, need = bottom + 12;
     if (have < need) wrap.style.paddingBottom = Math.ceil(need) + 'px';
@@ -2174,14 +2183,14 @@ function syncScrollPad() {
 }
 function renderEndWatch() {
   var el = $('endwatch'); if (!el) return;
-  if (!S.endWatch || s.ended || s.pendingEnd || s.flags.controlLost) { el.hidden = true; el.classList.remove('show'); el.innerHTML = ''; return; }
+  if (!S.endWatch || s.ended || s.pendingEnd || s.flags.controlLost) { el.hidden = true; el.classList.remove('show'); el.innerHTML = ''; el._h = ''; return; }
   var items = S.endWatch(s).slice(0, 2);
-  if (!items.length) { el.hidden = true; el.classList.remove('show'); el.innerHTML = ''; return; }
+  if (!items.length) { el.hidden = true; el.classList.remove('show'); el.innerHTML = ''; el._h = ''; return; }
   var h = '<div class="kick">Approaching ending</div>';
   items.forEach(function (it) {
     h += '<div class="ew ' + esc(it.urgency || 'watch') + '"><div class="ew-lab"><b>' + esc(it.label) + '</b><span>' + esc(it.detail || '') + '</span></div><div class="bar" aria-hidden="true"><i style="width:' + Math.round(Math.max(0, Math.min(1, it.progress || 0)) * 100) + '%"></i></div></div>';
   });
-  el.innerHTML = h;
+  if (el._h !== h) { el.innerHTML = h; el._h = h; el.title = 'Approaching ending: ' + items.map(function (it) { return it.label + (it.detail ? ' (' + it.detail + ')' : ''); }).join('; '); }
   el.hidden = false;
   el.classList.add('show');
 }
@@ -2257,7 +2266,7 @@ function liftAndPlay() {
 }
 
 var padRaf = 0;
-function renderAll(force) { gateNewsCheck(); renderGate(); if (force) { tw.money = s.money; tw.R = s.R; tw.K = s.K; tw.L = s.L; tw.S = s.S; } syncScrollPad(); applyPhase(); renderTop(); renderEraTrack(); renderLab(); renderStatus(); renderTakeoff(); renderAgents(); renderTiles(); renderRivals(); renderLabor(); renderInbox(force); renderProjects(force); renderNews(); syncDetailsAria(); renderCoach(); renderEndWatch(); renderLostCard(); renderLostStrip(); if (force || !s.hist.length || s.hist[s.hist.length - 1].m !== lastChartM) { lastChartM = s.hist.length ? s.hist[s.hist.length - 1].m : -1; drawChart($('chart'), false, !!force); } if (!padRaf) padRaf = requestAnimationFrame(function () { padRaf = 0; syncScrollPad(); }); }
+function renderAll(force) { gateNewsCheck(); renderGate(); if (force) { tw.money = s.money; tw.R = s.R; tw.K = s.K; tw.L = s.L; tw.S = s.S; } syncScrollPad(); applyPhase(); renderTop(); renderEraTrack(); renderLab(); renderStatus(); renderTakeoff(); renderAgents(); renderTiles(); renderRivals(); renderLabor(); renderInbox(force); renderProjects(force); renderNews(); syncDetailsAria(); renderLvSwitch(); renderWorldTabs(); renderBadges(); renderCoach(); placeCoachCard(); renderEndWatch(); renderLostCard(); renderLostStrip(); if (force || !s.hist.length || s.hist[s.hist.length - 1].m !== lastChartM) { lastChartM = s.hist.length ? s.hist[s.hist.length - 1].m : -1; drawChart($('chart'), false, !!force); } if (!padRaf) padRaf = requestAnimationFrame(function () { padRaf = 0; syncScrollPad(); }); }
 
 // ------------------------------------------------------------ chart
 function drawChart(cv, final, snap) {
@@ -2557,6 +2566,116 @@ if (window.ResizeObserver && $('chartbox')) { try { var cbW = 0, cbH = 0, box = 
 window.addEventListener('orientationchange', function () { setTimeout(function () { syncScrollPad(); drawChart($('chart')); if (modal) syncModalHead(); }, 250); });
 window.addEventListener('pagehide', save);
 document.addEventListener('visibilitychange', function () { if (document.hidden) save(); });
+
+// ------------------------------------------------------------ v20: viewport-locked desktop, switchers, badges, floating cards
+// Desktop at 1200x650 and up fits one screen: the page never scrolls, only lists scroll inside their panels.
+var LOCK_Q = '(min-width:1200px) and (min-height:650px)';
+var lockMQ = window.matchMedia ? window.matchMedia(LOCK_Q) : null;
+function isLock() { return !!(lockMQ && lockMQ.matches); }
+function isPhone() { return window.innerWidth <= 760; }
+function shown(el) { return !!(el && !el.hidden && el.getClientRects().length); }
+// Deployment | Policy | Treaty: one at a time, each segment shows its live state
+var SW_IDS = { deploy: 'deploy-sec', policy: 'lv-policy', treaty: 'lv-treaty' };
+function swAvail(k) { var g = $(SW_IDS[k]); return !!g && !g.hidden; }
+function renderLvSwitch() {
+  var box = $('p-deploy'); if (!box || !s) return;
+  ui.swSeen = ui.swSeen || {};
+  ['deploy', 'treaty'].forEach(function (k) { if (swAvail(k) && !ui.swSeen[k]) { ui.swSeen[k] = 1; ui.lvsw = k; if (ui.lvswOff != null && !isPhone()) ui.lvswOff = false; } });
+  var cur = ui.lvsw; if (!cur || !swAvail(cur)) cur = swAvail('deploy') ? 'deploy' : 'policy';
+  ui.lvsw = cur;
+  if (ui.lvswOff == null) ui.lvswOff = isPhone();   // phones start with the three folded under the switcher, so Lab fits a screen
+  if (box.dataset.sw !== cur) box.dataset.sw = cur;
+  var off = !!ui.lvswOff; if (box.hasAttribute('data-off') !== off) { if (off) box.setAttribute('data-off', ''); else box.removeAttribute('data-off'); }
+  var dep = ['Cautious', 'Standard', 'Aggressive'][s.deploy] || '';
+  var vals = { deploy: dep, policy: s.L >= 3 ? 'rules ' + Math.round(s.Reg || 0) : 'later', treaty: s.treaty ? 'in force' : s.summitAt != null ? 'summit set' : 'open' };
+  ['deploy', 'policy', 'treaty'].forEach(function (k) {
+    var b = $('sw-' + k); if (!b) return;
+    var av = swAvail(k), on = k === cur && !off;
+    if (b.hidden !== !av) b.hidden = !av;
+    if (b.getAttribute('aria-selected') !== String(on)) { b.setAttribute('aria-selected', String(on)); b.classList.toggle('on', on); }
+    var ti = k === cur ? 0 : -1; if (b.tabIndex !== ti) b.tabIndex = ti;
+    setText($('sw-' + k + '-v'), vals[k]);
+  });
+}
+function setLvSwitch(k, focus, tap) { if (!swAvail(k)) return; ui.lvswOff = tap && ui.lvsw === k && !ui.lvswOff && isPhone() ? true : false; ui.lvsw = k; renderLvSwitch();   /* on phones, tapping the open one folds it */ if (focus) { var b = $('sw-' + k); if (b) b.focus(); } if (ui.termOpen && ui.termAnchor) placeTerm(ui.termAnchor); }
+function tabKeys(list, sel, attr, set) {
+  list.addEventListener('keydown', function (e) {
+    if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].indexOf(e.key) < 0) return;
+    var bs = [].filter.call(list.querySelectorAll(sel), function (b) { return !b.hidden; }); if (!bs.length) return;
+    var i = bs.indexOf(document.activeElement); if (i < 0) return;
+    var j = e.key === 'Home' ? 0 : e.key === 'End' ? bs.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + bs.length) % bs.length;
+    e.preventDefault(); set(bs[j].getAttribute(attr), true);
+  });
+}
+if ($('lv-sw')) { $('lv-sw').addEventListener('click', function (e) { var b = e.target.closest('[data-sw]'); if (b) setLvSwitch(b.dataset.sw, false, true); }); tabKeys($('lv-sw'), '[data-sw]', 'data-sw', setLvSwitch); }
+// World: one readout at a time under the chart (News joins on phones, where there is no ticker)
+var WT_TERM = { news: ['news', 'About the news'], tiles: ['tiles', 'About the impact readouts'], rivals: ['rivals', 'About the race'], labor: ['labor', 'About work automated'], agents: ['agents', 'About agents at work'] };
+function wtAvail(k) { if (k === 'news') return !tickerShown(); if (k === 'agents') { var a = $('p-agents'); return !!a && a.style.display !== 'none'; } return true; }
+function renderWorldTabs() {
+  var w = $('world'); if (!w) return;
+  var cur = ui.wtab;
+  if (!cur || !wtAvail(cur)) cur = wtAvail('news') ? 'news' : 'tiles';
+  if (ui.wtab !== cur) ui.wtab = cur;
+  if (w.dataset.wt !== cur) w.dataset.wt = cur;
+  ['news', 'tiles', 'rivals', 'labor', 'agents'].forEach(function (k) {
+    var b = $('wt-' + k); if (!b) return;
+    var av = wtAvail(k), on = k === cur;
+    if (b.hidden !== !av) b.hidden = !av;
+    if (b.getAttribute('aria-selected') !== String(on)) { b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; b.classList.toggle('on', on); }
+  });
+  var inf = $('wt-info'), t = WT_TERM[cur];
+  if (inf && inf.dataset.term !== t[0]) { inf.dataset.term = t[0]; inf.setAttribute('aria-label', t[1]); }
+}
+function setWorldTab(k, focus) {
+  if (!wtAvail(k)) return; ui.wtab = k; ui.folded = ui.folded || {}; if (ui.folded[k]) { ui.folded[k] = false; applyFolds(); }
+  renderWorldTabs(); if (focus) { var b = $('wt-' + k); if (b) b.focus(); }
+  if (ui.termOpen) closeTerm();
+}
+if ($('wt-list')) { $('wt-list').addEventListener('click', function (e) { var b = e.target.closest('[data-wt]'); if (b) setWorldTab(b.dataset.wt); }); tabKeys($('wt-list'), '[data-wt]', 'data-wt', setWorldTab); }
+// Badges: the inbox tab shows how long the soonest call has left; programs shows how many you can fund now
+function canFundCount() { return S.PROJECTS.filter(function (p) { return S.visible(s, p) && S.canBuy(s, p.id); }).length; }
+function renderBadges() {
+  var n = s.inbox.length, live = !s.ended;
+  var due = n ? Math.max(0, Math.ceil(Math.min.apply(null, s.inbox.map(function (x) { return x.due; })) - s.t)) : 0;
+  var nc = $('navcnt');
+  if (nc) { var nh = n ? n + ' · ' + due + ' mo<span class="sr-only"> left</span>' : ''; if (nc._h !== nh) { nc._h = nh; nc.innerHTML = nh; } nc.classList.toggle('show', n > 0 && live); nc.classList.toggle('hot', n > 0 && due <= 1); }
+  var f = live ? canFundCount() : 0;
+  var pc = $('navpcnt');
+  if (pc) { var ph = f ? f + '<span aria-hidden="true"> ✓</span><span class="sr-only"> you can fund</span>' : ''; if (pc._h !== ph) { pc._h = ph; pc.innerHTML = ph; } pc.classList.toggle('show', f > 0); }
+  var hc = $('progcnt');
+  if (hc) { setText(hc, f + ' you can fund'); if (hc.hidden !== !f) hc.hidden = !f; }
+}
+// Floating cards. The tour and tutorial sit beside what they point at; a brief sits low over the centre column.
+function floatNear(el, tg, gap) {
+  gap = gap || 14;
+  var vw = window.innerWidth, vh = window.innerHeight, tk = $('ticker'), bot = vh - (tk && tickerShown() ? tk.getBoundingClientRect().height : 0) - 8;
+  var top0 = ($('chrome') ? $('chrome').getBoundingClientRect().bottom : 0) + 8;
+  el.style.left = '0px'; el.style.top = '0px';
+  var w = el.offsetWidth, h = el.offsetHeight, r = tg.getBoundingClientRect(), side, x, y;
+  var inHead = !!tg.closest('#chrome');
+  function clampY(v) { return Math.max(top0, Math.min(bot - h, v)); }
+  if (inHead) { side = 'up'; y = r.bottom + gap; x = Math.max(12, Math.min(vw - w - 12, r.left + r.width / 2 - 48)); }
+  else if (vw - r.right - gap >= w + 12) { side = 'l'; x = r.right + gap; y = clampY(r.top + Math.min(24, r.height / 2 - 24)); }
+  else if (r.left - gap >= w + 12) { side = 'r'; x = r.left - gap - w; y = clampY(r.top + Math.min(24, r.height / 2 - 24)); }
+  else if (bot - r.bottom - gap >= h) { side = 'up'; y = r.bottom + gap; x = Math.max(12, Math.min(vw - w - 12, r.left)); }
+  else { side = 'down'; y = Math.max(top0, r.top - gap - h); x = Math.max(12, Math.min(vw - w - 12, r.left)); }
+  el.style.left = Math.round(x) + 'px'; el.style.top = Math.round(y) + 'px';
+  el.dataset.side = side;
+  // the caret points at the middle of the target's visible edge
+  if (side === 'l' || side === 'r') { var vt = Math.max(r.top, top0), vb = Math.min(r.bottom, bot); el.style.setProperty('--cy', Math.round(Math.max(18, Math.min(h - 18, vt + Math.min(36, (vb - vt) / 2) - y))) + 'px'); }
+  else el.style.setProperty('--cx', Math.round(Math.max(20, Math.min(w - 20, r.left + Math.min(r.width / 2, 48) - x))) + 'px');
+}
+function clearFloat(el) { if (!el) return; el.classList.remove('float'); el.style.left = el.style.top = ''; el.removeAttribute('data-side'); el.style.removeProperty('--cy'); }
+function placeCoachCard() {
+  var cc = $('coachcard'); if (!cc) return;
+  if (cc.hidden || !isLock() || ui.coach >= COACH.length) { if (cc.classList.contains('float')) clearFloat(cc); return; }
+  var st = COACH[ui.coach], tg = st && $(st.t); if (!tg || !shown(tg)) { clearFloat(cc); return; }
+  cc.classList.add('float'); floatNear(cc, tg);
+}
+
+function v20Relayout() { renderTakeoff.last = ''; if (s) renderAll(true); if (tour.on) showTourStep(); }
+if (lockMQ) { try { lockMQ.addEventListener('change', v20Relayout); } catch (e) { try { lockMQ.addListener(v20Relayout); } catch (e2) {} } }
+window.addEventListener('resize', function () { if (!s) return; placeCoachCard(); if (tour.on && isLock()) { var tg = document.querySelector('.tour-t'); if (tg) floatNear($('tour'), tg); } });
 
 var hadSave = load();
 if (!hadSave) { s = S.newGame(seedArg(), startMods()); ui = freshUI(); applyEndMode(); if (qs.has('nocoach')) { ui.coach = 5; addNote('ml'); } }

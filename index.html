@@ -1647,6 +1647,298 @@ body.fin-on #chrome, body.fin-on #wrap, body.fin-on #ticker, body.fin-on #dock, 
 }
 p#rsi { margin-bottom:0; }
 @media (max-width:760px), (pointer:coarse) { #termpop .openq b { font-size:12px; } }
+/* ==== v20: viewport-locked ergonomics ==== */
+/* lever switcher: Deployment | Policy | Treaty, one at a time, each showing its live state */
+.lv-swrow { padding:10px 0 0; border-top:1px solid var(--line); }
+.lv-sw { display:flex; border:1px solid var(--line2); border-radius:9px; overflow:hidden; background:#0f1419; }
+.lv-sw .sw { flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:0; padding:5px 10px 6px; border:0; background:none; color:var(--mute); text-align:left; cursor:pointer; font:inherit; line-height:1.25; transition:background .15s, color .15s; }
+.lv-sw .sw + .sw { border-left:1px solid var(--line2); }
+.lv-sw .sw[hidden] { display:none; }
+.lv-sw .sw-k { font-size:12.5px; font-weight:600; color:inherit; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+.lv-sw .sw-v { font-size:12px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+.lv-sw .sw:hover:not(.on) { color:var(--ink); background:#151c24; }
+.lv-sw .sw.on { color:var(--ink); background:#1b2530; box-shadow:inset 0 -2px 0 var(--cap); }
+.lv-sw .sw.on .sw-v { color:#c5d0da; }
+.lv-sw .sw:focus-visible { outline:2px solid #9ec0ff; outline-offset:-2px; }
+#p-deploy[data-sw="deploy"] > :not(#deploy-sec), #p-deploy[data-sw="policy"] > :not(#lv-policy), #p-deploy[data-sw="treaty"] > :not(#lv-treaty) { display:none !important; }
+#p-deploy > .lv-group { border-top:0; padding-top:8px; }
+@media (pointer:coarse) { .lv-sw .sw { min-height:44px; } }
+/* world: one readout at a time under the chart */
+#world { background:#0f1419; border:1px solid var(--line); border-radius:14px; padding:0 14px 12px; min-width:0; }
+#world > .wtabs { display:flex; align-items:center; gap:8px; padding:10px 0 8px; background:#0f1419; }
+#world .wt-list { display:flex; gap:4px; flex:1 1 auto; min-width:0; overflow-x:auto; scrollbar-width:none; }
+#world .wt-list::-webkit-scrollbar { display:none; }
+#world .wt { flex:none; height:28px; padding:0 11px; border:1px solid #26313c; border-radius:99px; background:transparent; color:#b4bfca; font:inherit; font-size:12.5px; cursor:pointer; transition:border-color .15s, background .15s, color .15s; }
+#world .wt[hidden] { display:none; }
+#world .wt:hover:not(.on) { border-color:#3e4c5a; color:var(--ink); }
+#world .wt.on { border-color:#4a6a88; background:#1b2530; color:var(--ink); }
+#world .wt:focus-visible { outline:2px solid #9ec0ff; outline-offset:1px; }
+#world > .wtabs > .mode { margin-left:auto; }
+#world > .panel { background:none; border:0; border-radius:0; padding:0; box-shadow:none; }
+#world > .panel > h2, #world > #tiles-h { display:none !important; }
+#world:not([data-wt="news"]) > #p-news, #world:not([data-wt="tiles"]) > #tiles, #world:not([data-wt="rivals"]) > #p-rivals, #world:not([data-wt="labor"]) > #p-labor, #world:not([data-wt="agents"]) > #p-agents { display:none !important; }
+#world[data-wt="news"] > #p-news { display:block; }
+@media (pointer:coarse) { #world .wt { height:44px; padding:0 13px; } }
+/* programs you can fund now */
+#p-prog .pcnt { flex:none; font-size:11.5px; letter-spacing:0; text-transform:none; font-weight:600; color:#a9e8cf; border:1px solid #2c5446; border-radius:99px; padding:0 7px; line-height:17px; }
+#p-prog .pcnt[hidden] { display:none; }
+/* takeoff: the summary and containment up front, the rest in a drawer */
+#tbody .to-front { border-bottom:0; padding-bottom:4px; }
+#tbody .to-drawer { margin-top:10px; border-top:1px solid var(--line); }
+#tbody .to-drawer > summary { cursor:pointer; list-style:none; display:flex; align-items:center; gap:8px; min-height:40px; font-size:12.5px; color:#c5d0da; }
+#tbody .to-drawer > summary .fold-cue { margin-left:auto; }
+#tbody .to-drawer > summary::before { content:none; }
+#tbody .to-drawer[open] > summary { margin-bottom:4px; }
+#tbody .to-drawer .to-rows { border-bottom:0; }
+@media (pointer:coarse) { #tbody .to-drawer > summary { min-height:44px; } }
+/* caret for floating callouts */
+#coachcard { position:relative; }
+#tour[data-side]::after, #coachcard[data-side]::after { content:""; position:absolute; width:12px; height:12px; background:#172330; border:1px solid #3a5470; }
+#tour[data-side="l"]::after, #coachcard[data-side="l"]::after { left:-7px; right:auto; top:var(--cy, 28px); bottom:auto; transform:translateY(-50%) rotate(45deg); border-top:0; border-right:0; }
+#tour[data-side="r"]::after, #coachcard[data-side="r"]::after { right:-7px; left:auto; top:var(--cy, 28px); bottom:auto; transform:translateY(-50%) rotate(45deg); border-bottom:0; border-left:0; }
+#tour[data-side="up"]::after, #coachcard[data-side="up"]::after { top:-7px; bottom:auto; left:var(--cx, 28px); transform:translateX(-50%) rotate(45deg); border-right:0; border-bottom:0; background:#1a2836; }
+#tour[data-side="down"]::after, #coachcard[data-side="down"]::after { bottom:-7px; top:auto; left:var(--cx, 28px); transform:translateX(-50%) rotate(45deg); border-top:0; border-left:0; background:#131c26; }
+
+/* ---- desktop, 1200x650 and up: one screen. The page never scrolls; lists scroll inside their panels. */
+@media (min-width:1200px) and (min-height:650px) {
+  html, body { height:100%; overflow:hidden; }
+  body { display:flex; flex-direction:column; height:100vh; height:100dvh; }
+  #chrome { position:relative; flex:none; }
+  /* header: brand, era track and controls on one row; the readouts on the next */
+  #hdr { display:flex; flex-wrap:wrap; align-items:center; column-gap:12px; padding:calc(4px + env(safe-area-inset-top)) max(18px, calc((100% - var(--maxw)) / 2 + var(--gut))) 0; }
+  #top { display:contents; }
+  #brand { order:1; font-size:15px; } #brand span { font-size:12.5px; }
+  #era { display:none !important; }
+  #eratrack { order:2; flex:1 1 0; min-width:0; align-self:stretch; padding:0 !important; border-bottom:0; background:none; }
+  #takeoffchip { order:3; } #ibadge { order:4; }
+  #date { order:5; margin-left:0; font-size:14px; }
+  #pause { order:6; } #speed { order:7; } #snd { order:8; } #menu { order:9; }
+  #top .tb, #speed button { height:30px; }
+  #hdr::after { content:""; order:10; flex:0 0 100%; height:4px; }
+  #status { order:11; flex:1 1 0; min-width:0; padding:0 !important; border-top:1px solid var(--line); border-bottom:0; margin:0 calc(-1 * max(18px, calc((100% - var(--maxw)) / 2 + var(--gut)))); padding:0 max(18px, calc((100% - var(--maxw)) / 2 + var(--gut))) !important; }
+  #status .st { padding:5px 14px 6px !important; display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto auto; column-gap:8px; align-items:baseline; }
+  #status .st .sk { grid-column:1 / -1; margin:0; }
+  #status .st b { font-size:19px !important; line-height:1.2; }
+  #status .st small { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; line-height:1.2; }
+  #status .st.gap .gv { grid-column:1 / -1; }
+  #status .st.gap small { display:none; }
+  #status .st.gated { display:flex; align-items:center; }
+  #endwatch { order:12; flex:0 1 330px; min-width:0; align-self:stretch; display:none; padding:4px 0 4px 14px !important; border-top:1px solid var(--line); border-left:1px solid var(--line); }
+  #endwatch.show { display:flex; flex-direction:column; justify-content:center; }
+  #endwatch .kick { margin:0 0 1px; font-size:10.5px; }
+  #endwatch .ew + .ew { margin-top:2px; }
+  #endwatch .ew-lab b { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:12.5px; }
+  #endwatch .ew-lab span { display:none; }
+  #endwatch .bar { width:64px; flex-basis:64px; }
+  #lostban, #coach, #align-strip { order:13; flex:0 0 auto; width:calc(100% + 2 * max(18px, calc((100% - var(--maxw)) / 2 + var(--gut)))); margin:0 calc(-1 * max(18px, calc((100% - var(--maxw)) / 2 + var(--gut)))); padding-left:max(18px, calc((100% - var(--maxw)) / 2 + var(--gut))) !important; padding-right:max(18px, calc((100% - var(--maxw)) / 2 + var(--gut))) !important; }
+  #toasts { position:fixed; top:calc(var(--chromeH, 110px) + 2px); left:50%; transform:translateX(-50%); width:min(560px, 46vw); max-width:none; padding:0; margin:0; align-items:center; z-index:35; }
+  /* the slim news ticker */
+  #ticker .tick-bar { min-height:32px; padding-top:5px; padding-bottom:calc(5px + env(safe-area-inset-bottom)); font-size:12.5px; }
+  /* the grid fills what is left */
+  #wrap, body.tick-open #wrap { flex:1 1 0; min-height:0; width:100%; grid-template-rows:auto minmax(0,1fr); row-gap:0; align-items:stretch; overflow:hidden; padding:10px 18px calc(var(--tickH, 32px) + 10px) !important; }
+  #lostcard { grid-row:1; max-height:32vh; overflow-y:auto; margin-bottom:10px; }
+  #left, #center, #right { grid-row:2; min-height:0; overflow:hidden; gap:10px; }
+  .panel { padding:10px 14px; }
+  .panel h2 { margin-bottom:6px; }
+  /* left: levers fill, the lab strip sits at the bottom; takeoff takes the top when it starts */
+  #p-levers { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+  #p-levers .lv-lead { display:none; }
+  #p-levers .lv-group { padding:8px 0; }
+  #p-levers .lv-pair > .lv-group:first-child { border-top:0; padding-top:2px; }
+  #p-lab { flex:none; order:3; padding:8px 14px 10px; }
+  #p-takeoff { order:-1; flex:0 1 auto; min-height:0; max-height:64%; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+  body.is-takeoff #p-levers { min-height:150px; }
+  /* center: the chart grows with the window; one world readout below it */
+  #center { display:flex; flex-direction:column; }
+  #p-chart { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+  #p-chart > h2 { flex:none; }
+  #chartbox { flex:1 1 0; min-height:140px; height:auto !important; }
+  #legend { flex:none; flex-wrap:nowrap; overflow:hidden; white-space:nowrap; gap:12px; font-size:12px; margin-top:4px; }
+  #legend span { flex:none; }
+  #chartcap { flex:none; }
+  #world { flex:0 0 clamp(190px, 29vh, 280px); min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+  #world > .wtabs { position:sticky; top:0; z-index:1; }
+  /* right: the inbox above, programs below, each scrolling inside */
+  #right { display:flex; flex-direction:column; }
+  #p-inbox, #p-prog { display:flex; flex-direction:column; min-height:0; overflow:hidden; }
+  #p-inbox > h2, #p-prog > h2 { flex:none; }
+  #p-inbox { flex:0 1 auto; max-height:58%; }
+  #p-prog { flex:1 1 0; min-height:130px; }
+  .pscroll { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; margin-right:-10px; padding-right:10px; }
+  /* tutorial, brief and tour float; nothing in the grid moves */
+  #brief, #coachcard { position:fixed; z-index:36; left:50%; transform:translateX(-50%); bottom:calc(var(--tickH, 32px) + 14px); width:min(540px, calc(100vw - 48px)); margin:0; box-shadow:0 16px 44px rgba(0,0,0,.55); }
+  #brief[hidden], #coachcard[hidden] { display:none !important; }
+  #coachcard.float, #tour.float { position:fixed; z-index:36; transform:none; bottom:auto; width:340px; margin:0; box-shadow:0 16px 44px rgba(0,0,0,.55); }
+  #tour.float { grid-column:auto; }
+}
+/* ---- phones */
+@media (max-width:760px) {
+  /* one bottom bar: the levers keep their own buttons */
+  #dock, body[data-tab] #dock { display:none !important; }
+  #p-levers #hire, #p-levers #comp, #p-levers #dc { display:inline-block; }
+  .lv-dock { display:none !important; }
+  .lv-pair { display:block !important; border-bottom:0 !important; }
+  .lv-pair > .lv-group + .lv-group { border-left:0 !important; padding-left:0 !important; border-top:1px solid var(--line) !important; }
+  #p-levers .lv-lead { display:none; }
+  #p-levers .lv-group { padding:6px 0; }
+  #p-levers .lv-pair > .lv-group:first-child { border-top:0; padding-top:0; }
+  .lv-pair .lv-cut .tb small { display:none !important; }
+  body[data-tab] #wrap, body[data-tab="lab"] #wrap { padding-bottom:calc(72px + env(safe-area-inset-bottom)); }
+  /* slim header */
+  #top { padding:calc(4px + env(safe-area-inset-top)) 10px 2px; }
+  .estep { padding-top:4px; padding-bottom:4px; }
+  /* tab badges: how long the soonest call has left; how many programs you can fund */
+  #nav button { flex-direction:column; gap:1px; }
+  #nav .cnt { position:static; font-size:12px !important; line-height:16px; padding:0 6px; font-weight:700; }
+  #nav .cnt.hot { background:#f08a84; }
+  #nav .cnt.pc { background:#5fd3a6; }
+  /* world: chart, then one readout at a time */
+  #world { padding:0 12px 12px; }
+  #world > .wtabs > .mode { display:none; }
+  #world .wt-list { gap:4px; }
+  #world .wt { padding:0 10px; }
+  /* tutorial and brief float above the tab bar */
+  #brief, #coachcard { position:fixed; z-index:23; left:8px; right:8px; width:auto; bottom:calc(56px + env(safe-area-inset-bottom) + 8px); margin:0; max-height:44vh; overflow-y:auto; box-shadow:0 -10px 34px rgba(0,0,0,.55); }
+  #brief[hidden], #coachcard[hidden] { display:none !important; }
+}
+/* ---- v20 locked desktop: compact levers, lab strip and takeoff */
+@media (min-width:1200px) and (min-height:650px) {
+  #takeoffchip { display:none !important; }
+  #brand { white-space:nowrap; }
+  #p-levers .buy { padding:4px 10px; min-width:112px; font-size:13.5px; line-height:1.3; }
+  #p-levers .lv-v .v { font-size:17px; }
+  #p-levers .lv-h { min-height:20px; }
+  #kwarn:not(:empty) { margin-top:3px; font-size:12px; line-height:1.35; }
+  #power #pwbar { margin-top:5px; }
+  #power .sub { margin-top:4px; font-size:12px; line-height:1.35; }
+  #dcsites, #pwnote { display:inline; }
+  #dcsites:not(:empty) + #pwnote:not(:empty)::before { content:" · "; }
+  #p-split > .lv-h { margin-bottom:2px; }
+  #rates { margin-top:4px !important; }
+  #rates .rt { margin-top:1px; }
+  .lv-swrow { padding-top:8px; }
+  #p-deploy > .lv-group { padding-top:6px; padding-bottom:2px; }
+  #deplcmp { margin-top:6px; gap:4px; }
+  #deplcmp .opt { padding:5px 9px; }
+  /* lab strip: cash and net on one line, the rest small */
+  #p-lab { display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:12px; align-items:center; max-height:40%; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+  #p-lab > * { grid-column:1 / -1; min-width:0; }
+  #p-lab > h2 { margin-bottom:2px; }
+  #p-lab > #labflags { margin-top:0; margin-bottom:2px; font-size:12px; }
+  #p-lab > #money { grid-column:1; font-size:21px !important; margin:0; line-height:1.2; }
+  #p-lab > #net { grid-column:2; margin:0; gap:0; }
+  #p-lab > #net b { font-size:13px; line-height:1.3; }
+  #p-lab > #net span { font-size:12px; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #p-lab > #runway:empty { display:none; }
+  #p-lab > #runway .warnline { margin-top:4px; }
+  #p-lab .hintchip { margin-top:6px; padding:5px 8px; font-size:12px; }
+  #p-lab #p-align { margin-top:6px; padding-top:6px; }
+  #p-lab .mults { margin-top:6px; padding-top:2px; }
+  #p-lab #multd summary { min-height:30px; }
+  /* takeoff: it takes the column top, with its levers in one row */
+  #p-takeoff { flex:0 0 auto; max-height:60%; }
+  body.is-takeoff #p-levers, #p-takeoff:not([style*="none"]) ~ #p-levers { flex:1 1 0; min-height:110px; }
+  #tbody .to-head { margin-bottom:4px; }
+  #tbody .to-rows.to-front { gap:6px; padding:6px 0 4px; }
+  #tbody .to-kick { margin:8px 0 4px; }
+  #tbody .ctl.to-tools { grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; margin-top:4px; }
+  #tbody .ctl.to-tools .tb { min-height:0; padding:6px 8px; gap:1px; }
+  #tbody .ctl.to-tools .tb .t1 { display:flex; flex-direction:column; align-items:flex-start; gap:1px; min-width:0; }
+  #tbody .ctl.to-tools .tb .t1 b { font-size:12.5px; white-space:nowrap; }
+  #tbody .ctl.to-tools .tb .t1 em { font-size:12px; font-style:normal; color:var(--mute); white-space:normal; line-height:1.25; }
+  #tbody .ctl.to-tools .tb small { display:none; }
+}
+@media (min-width:1200px) and (max-width:1439px) and (min-height:650px) { #brand span { display:none; } }
+@media (min-width:1200px) and (min-height:650px) {
+  #p-lab { flex:0 1 auto; min-height:88px; }
+  #p-takeoff { max-height:56%; }
+  #pw .pw-u { display:inline; margin-left:6px; }
+  #p-lab #multd summary .fold-word { display:none; }
+  #p-lab #multd summary { min-height:26px; font-size:12px; }
+  #p-lab .mults { border-top:0; margin-top:4px; }
+}
+@media (min-width:1200px) and (min-height:650px) {
+  #tbody .to-front .to-stake .to-n { display:none; }
+  #p-takeoff { max-height:60%; }
+  .lv-sw .sw { padding:5px 8px 6px; }
+  .lv-sw .sw-k { letter-spacing:-0.01em; }
+}
+@media (min-width:1200px) and (max-width:1439px) and (min-height:650px) { #legend { flex-wrap:wrap; row-gap:2px; white-space:normal; } }
+/* v20: power reads on one line everywhere */
+#pw .pw-u { display:inline; margin-left:6px; }
+#dcsites, #pwnote { display:inline; }
+#dcsites:not(:empty) + #pwnote:not(:empty)::before { content:" · "; }
+#power .sub#dcsites, #power .sub#pwnote { margin-top:0; }
+#power #pwbar + #dcsites { display:inline-block; margin-top:5px; }
+@media (max-width:760px) {
+  /* staff and compute side by side, each with its own button */
+  .lv-pair { display:grid !important; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:12px; }
+  .lv-pair > .lv-group + .lv-group { border-top:0 !important; }
+  .lv-pair > .lv-group { border-top:0 !important; padding-top:0 !important; }
+  .lv-pair .res > .row { flex-direction:column; align-items:stretch; gap:6px; }
+  .lv-pair .buy { width:100%; min-width:0; text-align:left; padding:6px 10px; }
+  .lv-pair .lv-v .v { font-size:17px; }
+  .lv-pair #kwarn:not(:empty) { font-size:12px; line-height:1.35; margin-top:4px; }
+  #p-levers .lv-pair + #power { border-top:1px solid var(--line); }
+  #power .buy { padding:6px 10px; }
+  /* lab strip: cash and net side by side */
+  #p-lab { display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:12px; align-items:center; padding-top:10px; padding-bottom:10px; }
+  #p-lab > * { grid-column:1 / -1; min-width:0; }
+  #p-lab > h2 { margin-bottom:2px; }
+  #p-lab > #labflags { margin:0 0 2px; font-size:12.5px; }
+  #p-lab > #money { grid-column:1; font-size:22px !important; margin:0; line-height:1.2; }
+  #p-lab > #net { grid-column:2; margin:0; gap:0; }
+  #p-lab > #net b { font-size:13.5px; }
+  #p-lab > #net span { font-size:12px; }
+  #p-lab > #runway:empty { display:none; }
+  #p-lab .mults { margin-top:6px; padding-top:4px; }
+  /* slimmer header readouts: the gap meter sits beside its number */
+  #status .gv { flex-direction:row !important; align-items:center !important; gap:5px !important; }
+  #st-meter { flex:1 1 auto; min-width:16px; }
+  #status .st { padding-top:3px; padding-bottom:4px; }
+  /* approaching ending: one line */
+  #endwatch.show { display:flex; align-items:center; gap:8px; padding:3px 12px 4px !important; }
+  #endwatch .kick { margin:0; white-space:nowrap; font-size:12px; }
+  #endwatch .ew { flex:1 1 auto; min-width:0; }
+  #endwatch .ew + .ew { display:none; }
+  #endwatch .ew-lab b { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:12.5px; }
+  #endwatch .ew-lab span { display:none; }
+  #endwatch .bar { width:48px; flex-basis:48px; }
+  #chartbox { height:228px; }
+  #p-chart #legend { margin-top:4px; gap:6px 12px; }
+}
+@media (max-width:760px) {
+  #p-prog > h2 { flex-wrap:wrap; row-gap:4px; }
+  #pw { display:flex; flex-wrap:wrap; align-items:baseline; column-gap:6px; }
+  #p-deploy[data-off] > * { display:none !important; }
+  .lv-swrow { padding-top:8px; }
+}
+@media (max-width:400px) { #p-prog > h2 > .mode { display:none; } }
+@media (max-width:359px) { #status .gv { flex-direction:column !important; align-items:stretch !important; gap:3px !important; } }
+@media (max-width:760px) and (pointer:coarse) {
+  /* the info controls keep a 44px target without making every lever row 44px tall */
+  #p-levers .lv-h { min-height:26px; }
+  #p-levers .lv-h > .info { margin:-9px -10px -9px -5px; }
+  .lv-group > .lv-h { margin-bottom:2px; }
+}
+@media (max-width:760px) {
+  #pw { flex-direction:row; }
+  #p-lab #multd summary .fold-word { display:none; }
+  #p-lab #multd summary { min-height:36px; }
+  #p-lab .mults { border-top:0; margin-top:4px; padding-top:0; }
+}
+@media (max-width:760px) {
+  #lostcard { order:-2; }
+  #p-takeoff { order:-1; }
+}
+@media (min-width:1200px) and (min-height:650px) {
+  #p-takeoff { max-height:62%; }
+  #tbody .to-front .to-stake .sev-lab, #tbody .to-front .to-stake .sev-legend { display:none; }
+  #tbody .to-drawer > summary .fold-word { display:none; }
+  #tbody .to-drawer > summary { min-height:34px; }
+}
+.lv-sw .sw { padding-left:7px; padding-right:7px; }
+.lv-sw .sw-k { letter-spacing:-0.01em; }
 </style>
 </head>
 <body data-tab="lab">
@@ -1732,18 +2024,23 @@ p#rsi { margin-bottom:0; }
         <p id="rsi" class="warnline" style="display:none"></p>
         <div class="ctl lv-hold"><button class="tb" id="hold" style="display:none" title="Stop all capability work, including AI-driven research">Hold scaling</button><button type="button" class="info" id="hold-i" data-term="hold" aria-label="About Hold" hidden></button></div>
       </div>
-      <div id="p-deploy">
-        <div class="lv-group" id="deploy-sec" hidden>
+      <div class="lv-swrow"><div class="lv-sw" id="lv-sw" role="tablist" aria-label="Deployment, policy and treaty">
+        <button type="button" role="tab" class="sw" id="sw-deploy" data-sw="deploy" aria-controls="deploy-sec" aria-selected="false" tabindex="-1" hidden><span class="sw-k">Deployment</span><span class="sw-v" id="sw-deploy-v"></span></button>
+        <button type="button" role="tab" class="sw" id="sw-policy" data-sw="policy" aria-controls="lv-policy" aria-selected="true"><span class="sw-k">Policy</span><span class="sw-v" id="sw-policy-v"></span></button>
+        <button type="button" role="tab" class="sw" id="sw-treaty" data-sw="treaty" aria-controls="lv-treaty" aria-selected="false" tabindex="-1" hidden><span class="sw-k">Treaty</span><span class="sw-v" id="sw-treaty-v"></span></button>
+      </div></div>
+      <div id="p-deploy" data-sw="policy">
+        <div class="lv-group" id="deploy-sec" role="tabpanel" aria-labelledby="sw-deploy" hidden>
           <h3 class="lv-h"><span>Deployment</span><button type="button" class="info" data-term="deployment" aria-label="About deployment"></button></h3>
           <div class="seg" id="deploy"><button data-d="0">Cautious</button><button data-d="1" class="on">Standard</button><button data-d="2">Aggressive</button></div>
           <div id="deplcmp"></div>
           <div class="sub" id="deplnote" style="margin-top:6px"></div>
         </div>
-        <div class="lv-group" id="lv-policy">
+        <div class="lv-group" id="lv-policy" role="tabpanel" aria-labelledby="sw-policy">
           <h3 class="lv-h"><span>Policy</span><button type="button" class="info" data-term="policy" aria-label="About policy"></button></h3>
           <div class="sub" id="polnote"></div><div class="ctl"><button class="tb" id="advocate" style="display:none">Back binding rules</button><button class="tb" id="lobby" style="display:none">Lobby against rules</button></div>
         </div>
-        <div class="lv-group" id="lv-treaty" hidden>
+        <div class="lv-group" id="lv-treaty" role="tabpanel" aria-labelledby="sw-treaty" hidden>
           <h3 class="lv-h"><span>Treaty</span><button type="button" class="info" data-term="treaty" aria-label="About the treaty"></button></h3>
           <div id="treaty-box"></div>
         </div>
@@ -1786,16 +2083,25 @@ p#rsi { margin-bottom:0; }
       <div id="legend"><span><i style="background:var(--cap)"></i>Capability</span><span><i style="background:var(--safe)"></i>Alignment</span><span><i style="background:var(--ctrl)"></i>Control</span><span><i class="band"></i>Test uncertainty</span><span><i class="lim"></i>Limit</span><span><i class="zone"></i>Over the limit</span><span><i style="background:var(--riv);opacity:.6"></i>Rivals</span><span><i class="dmd"></i>Your decisions</span></div>
       <div id="chartcap"></div>
     </div>
-    <div class="panel soft" id="p-news" data-sec="world" data-fold="news"><h2><button class="fold" type="button" data-fold="news" aria-expanded="true"><span class="fold-title">News</span><span class="mode watch" aria-hidden="true">Watch</span><span class="fold-cue" aria-hidden="true"><span class="fold-word"></span><i class="chev"></i></span></button><button type="button" class="info" data-term="news" aria-label="About the news"></button></h2><ul id="feed" tabindex="0" aria-label="News history"></ul></div>
-    <div class="panel-h" id="tiles-h" data-sec="world"><h2>Impact<span class="mode watch" aria-hidden="true">Watch</span><button type="button" class="info" data-term="tiles" aria-label="About the impact readouts"></button></h2></div>
-    <div class="tiles" id="tiles" data-sec="world"></div>
-    <div class="panel soft" id="p-rivals" data-sec="world" data-fold="rivals"><h2><button class="fold" type="button" data-fold="rivals" aria-expanded="true"><span class="fold-title">The race</span><span class="mode watch" aria-hidden="true">Watch</span><span class="fold-cue" aria-hidden="true"><span class="fold-word"></span><i class="chev"></i></span></button><button type="button" class="info" data-term="rivals" aria-label="About the race"></button></h2><div id="rvl"></div><div id="rvfoot"></div></div>
-    <div class="panel soft" id="p-labor" data-sec="world" data-fold="labor"><h2><button class="fold" type="button" data-fold="labor" aria-expanded="true"><span class="fold-title">Work automated <span class="num" id="jtot" style="color:var(--ink);letter-spacing:0"></span></span><span class="mode watch" aria-hidden="true">Watch</span><span class="fold-cue" aria-hidden="true"><span class="fold-word"></span><i class="chev"></i></span></button><button type="button" class="info" data-term="labor" aria-label="About work automated"></button></h2><div class="sub" id="jnote"></div><div id="sectors"></div></div>
-    <div class="panel soft" id="p-agents" data-sec="world" data-fold="agents" style="display:none"><h2><button class="fold" type="button" data-fold="agents" aria-expanded="true"><span class="fold-title">Agents at work</span><span class="mode watch" aria-hidden="true">Watch</span><span class="fold-cue" aria-hidden="true"><span class="fold-word"></span><i class="chev"></i></span></button><button type="button" class="info" data-term="agents" aria-label="About agents at work"></button></h2><ul id="alog"></ul></div>
+    <div id="world" data-sec="world" data-wt="tiles">
+    <div class="wtabs" id="wtabs"><div class="wt-list" id="wt-list" role="tablist" aria-label="World readouts">
+      <button type="button" role="tab" class="wt" id="wt-news" data-wt="news" aria-controls="p-news" aria-selected="false" tabindex="-1" hidden>News</button>
+      <button type="button" role="tab" class="wt" id="wt-tiles" data-wt="tiles" aria-controls="tiles" aria-selected="true">Impact</button>
+      <button type="button" role="tab" class="wt" id="wt-rivals" data-wt="rivals" aria-controls="p-rivals" aria-selected="false" tabindex="-1">Rivals</button>
+      <button type="button" role="tab" class="wt" id="wt-labor" data-wt="labor" aria-controls="p-labor" aria-selected="false" tabindex="-1">Labor</button>
+      <button type="button" role="tab" class="wt" id="wt-agents" data-wt="agents" aria-controls="p-agents" aria-selected="false" tabindex="-1" hidden>Agents</button>
+    </div><span class="mode watch" aria-hidden="true">Watch</span><button type="button" class="info" id="wt-info" data-term="tiles" aria-label="About the impact readouts"></button></div>
+      <div class="panel soft" id="p-news" data-sec="world" data-fold="news"><h2><button class="fold" type="button" data-fold="news" aria-expanded="true"><span class="fold-title">News</span><span class="mode watch" aria-hidden="true">Watch</span><span class="fold-cue" aria-hidden="true"><span class="fold-word"></span><i class="chev"></i></span></button><button type="button" class="info" data-term="news" aria-label="About the news"></button></h2><ul id="feed" tabindex="0" aria-label="News history"></ul></div>
+      <div class="panel-h" id="tiles-h" data-sec="world"><h2>Impact<span class="mode watch" aria-hidden="true">Watch</span><button type="button" class="info" data-term="tiles" aria-label="About the impact readouts"></button></h2></div>
+      <div class="tiles" id="tiles" data-sec="world"></div>
+      <div class="panel soft" id="p-rivals" data-sec="world" data-fold="rivals"><h2><button class="fold" type="button" data-fold="rivals" aria-expanded="true"><span class="fold-title">The race</span><span class="mode watch" aria-hidden="true">Watch</span><span class="fold-cue" aria-hidden="true"><span class="fold-word"></span><i class="chev"></i></span></button><button type="button" class="info" data-term="rivals" aria-label="About the race"></button></h2><div id="rvl"></div><div id="rvfoot"></div></div>
+      <div class="panel soft" id="p-labor" data-sec="world" data-fold="labor"><h2><button class="fold" type="button" data-fold="labor" aria-expanded="true"><span class="fold-title">Work automated <span class="num" id="jtot" style="color:var(--ink);letter-spacing:0"></span></span><span class="mode watch" aria-hidden="true">Watch</span><span class="fold-cue" aria-hidden="true"><span class="fold-word"></span><i class="chev"></i></span></button><button type="button" class="info" data-term="labor" aria-label="About work automated"></button></h2><div class="sub" id="jnote"></div><div id="sectors"></div></div>
+      <div class="panel soft" id="p-agents" data-sec="world" data-fold="agents" style="display:none"><h2><button class="fold" type="button" data-fold="agents" aria-expanded="true"><span class="fold-title">Agents at work</span><span class="mode watch" aria-hidden="true">Watch</span><span class="fold-cue" aria-hidden="true"><span class="fold-word"></span><i class="chev"></i></span></button><button type="button" class="info" data-term="agents" aria-label="About agents at work"></button></h2><ul id="alog"></ul></div>
+    </div>
   </div>
   <div class="col" id="right">
-    <div class="panel act" id="p-inbox" data-sec="inbox"><h2>Inbox <span class="cnt" id="icnt" style="display:none"></span><span class="mode act" aria-hidden="true">Act</span><button type="button" class="info" data-term="inbox" aria-label="About the inbox"></button></h2><div id="inbox"></div><div id="inbox-notes"></div></div>
-    <div class="panel act" id="p-prog" data-sec="prog"><h2>Programs <span class="mode act" aria-hidden="true">Act</span><span class="cash-chip num" id="progcash"></span><button type="button" class="info" data-term="programs" aria-label="About programs"></button></h2><div id="projects"></div><div id="owned"></div></div>
+    <div class="panel act" id="p-inbox" data-sec="inbox"><h2>Inbox <span class="cnt" id="icnt" style="display:none"></span><span class="mode act" aria-hidden="true">Act</span><button type="button" class="info" data-term="inbox" aria-label="About the inbox"></button></h2><div class="pscroll" id="inbox-scroll"><div id="inbox"></div><div id="inbox-notes"></div></div></div>
+    <div class="panel act" id="p-prog" data-sec="prog"><h2>Programs <span class="pcnt" id="progcnt" hidden></span><span class="mode act" aria-hidden="true">Act</span><span class="cash-chip num" id="progcash"></span><button type="button" class="info" data-term="programs" aria-label="About programs"></button></h2><div class="pscroll" id="prog-scroll"><div id="projects"></div><div id="owned"></div></div></div>
   </div>
   </div>
 </div>
@@ -1808,7 +2114,7 @@ p#rsi { margin-bottom:0; }
   <button type="button" data-tab="lab" class="on">Lab</button>
   <button type="button" data-tab="world">World</button>
   <button type="button" data-tab="inbox">Inbox<span class="cnt" id="navcnt"></span></button>
-  <button type="button" data-tab="prog">Programs</button>
+  <button type="button" data-tab="prog">Programs<span class="cnt pc" id="navpcnt"></span></button>
 </nav>
 <div id="ticker"><div id="tick-panel" hidden tabindex="-1"><div class="tick-head" id="tick-head"><h2 id="tick-title">News</h2><span class="tick-count num" id="tick-count"></span></div><ul id="tickfeed" aria-labelledby="tick-title"></ul></div><button type="button" class="tick-bar" id="tick-toggle" aria-expanded="false" aria-controls="tick-panel"><span class="lbl">NEWS</span><span class="txt" id="tick"></span><span class="fold-cue" aria-hidden="true"><span class="fold-word"></span><i class="chev"></i></span></button></div>
 <div id="eraban"><div class="y num" id="eby"></div><div class="n" id="ebn"></div><div class="sub" id="ebs"></div><div class="l"></div></div>
