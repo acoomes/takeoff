@@ -495,7 +495,7 @@ var COACH = [
   { tx: '<b>Fund a program</b> when you can afford one. Tap a name to see what it does and the research behind it.', t: 'p-prog', done: function () { return Object.keys(s.owned).length > 0; } },
   { tx: '<b>Watch the Gap</b> at the top: how far capability has run ahead of alignment. Keep its bar left of the white line, the limit. Tap any number up there to see what it means. The goal is not to win the race; it is to still have a say once the systems are too capable to stop.', t: 'st-gapwrap', ack: true }
 ];
-var coachT = 0, coachScrolled = -1;
+var coachT = 0, coachScrolled = -1, coachTabStep = -1;   // the phone tab is switched once per tutorial step, then left to the player
 function renderCoach() {
   var c = $('coach');
   [].forEach.call(document.querySelectorAll('.coach-t'), function (n) { n.classList.remove('coach-t'); });
@@ -522,7 +522,8 @@ function renderCoach() {
       var sec = 'lab';
       if (st.t === 'p-prog') sec = 'prog';
       if (st.t === 'st-gapwrap') sec = 'lab';
-      showTab(sec);
+      // Only on entering the step. renderCoach runs every frame, so switching every time trapped phone players on Programs.
+      if (coachTabStep !== ui.coach) { coachTabStep = ui.coach; showTab(sec); }
       tg.classList.add('coach-t');
       if (coachScrolled !== ui.coach && window.innerWidth < 760 && ui.coach > 0) {
         coachScrolled = ui.coach;
