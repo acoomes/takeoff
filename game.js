@@ -77,6 +77,7 @@ function newRun(mods, seed) {
   try { window.scrollTo(0, 0); } catch (e) {}
   showTab('lab'); applyFolds();
   save(); renderAll(true);
+  if (ui.coach === 0 && !opts.tourDone && tourAllowed()) startTour();
 }
 
 // ------------------------------------------------------------ formatting
@@ -498,7 +499,7 @@ function renderCoach() {
   var c = $('coach');
   [].forEach.call(document.querySelectorAll('.coach-t'), function (n) { n.classList.remove('coach-t'); });
   var cc = $('coachcard');
-  if (ui.coach >= COACH.length || s.ended) {
+  if (ui.coach >= COACH.length || s.ended || tour.on) {
     c.classList.remove('show');
     if (cc) cc.hidden = true;
     return;
@@ -532,6 +533,66 @@ function renderCoach() {
 }
 function finishCoach() { ui.coach = COACH.length; addNote('ml'); renderCoach(); renderInbox(true); save(); }
 
+
+// ------------------------------------------------------------ v19: first-visit tour, four callouts before tutorial step 1
+// Each callout sits in the page flow directly above what it describes, so it never covers its target.
+var TOUR = [
+  { t: 'p-levers', tab: 'lab', tx: '<b>Your levers.</b> Hiring, compute, the research split, deployment and policy all live here.' },
+  { t: 'p-chart', tab: 'world', tx: '<b>What\'s happening.</b> Capability, alignment and control over time. You watch this; you change it from your levers.' },
+  { t: 'p-inbox', tab: 'inbox', tx: '<b>Decisions waiting.</b> Each one gives you 4 months, then your board decides for you.' },
+  { t: 'st-gapwrap', tab: 'lab', tx: '<b>The gap.</b> How far capability has run ahead of alignment. Keep it left of the white line.' }
+];
+var tour = { on: false, i: 0, wasPaused: false };
+function tourAllowed() { return !(qs.has('nocoach') || qs.has('noland') || DEV); }
+function startTour() {
+  if (!s || s.ended || !$('tour')) return;
+  closeTerm();
+  if (!tour.on) tour.wasPaused = !!paused;
+  tour.on = true; tour.i = 0; paused = true; acc = 0;
+  renderCoach(); renderTop(); showTourStep();
+}
+function showTourStep() {
+  var st = TOUR[tour.i], el = $('tour'), tg = $(st.t); if (!el || !tg) return endTour(false);
+  [].forEach.call(document.querySelectorAll('.tour-t'), function (n) { n.classList.remove('tour-t'); });
+  showTab(st.tab);
+  // in flow, right above the target; a target in the fixed header gets the callout at the top of the page
+  var host = tg.closest('#chrome') ? null : tg;
+  if (host) host.parentNode.insertBefore(el, host); else $('wrap').insertBefore(el, $('wrap').firstChild);
+  $('tour-st').textContent = 'Tour · ' + (tour.i + 1) + ' of ' + TOUR.length;
+  $('tour-tx').innerHTML = st.tx;
+  $('tour-next').textContent = tour.i === TOUR.length - 1 ? 'Done' : 'Next';
+  // a target moved with CSS order (the inbox on tablets) takes the callout with it
+  el.style.order = host ? getComputedStyle(host).order : '';
+  el.hidden = false; tg.classList.add('tour-t');
+  var chromeH = ($('chrome') && $('chrome').getBoundingClientRect().height) || 0;
+  requestAnimationFrame(function () {
+    if (!tour.on) return;
+    if (!host) { try { window.scrollTo(0, 0); } catch (e) {} }
+    else {
+      var y = el.getBoundingClientRect().top + window.scrollY - chromeH - 8;
+      try { window.scrollTo({ top: Math.max(0, y), behavior: 'auto' }); } catch (e) { window.scrollTo(0, Math.max(0, y)); }
+    }
+    try { $('tour-next').focus({ preventScroll: true }); } catch (e) { $('tour-next').focus(); }
+  });
+}
+function endTour(done) {
+  var el = $('tour'), wasOn = tour.on;
+  tour.on = false;
+  [].forEach.call(document.querySelectorAll('.tour-t'), function (n) { n.classList.remove('tour-t'); });
+  if (el) { el.hidden = true; el.style.order = ''; var c = $('coachcard'); if (c && c.parentNode) c.parentNode.insertBefore(el, c); }
+  if (!wasOn) return;
+  opts.tourDone = done ? 'done' : 'skipped'; saveOpts();
+  showTab('lab'); paused = tour.wasPaused; renderTop(); renderAll(true);
+  try { window.scrollTo(0, 0); } catch (e) {}
+  var lv = $('p-levers'); if (lv) { lv.setAttribute('tabindex', '-1'); try { lv.focus({ preventScroll: true }); } catch (e) { lv.focus(); } }
+}
+if ($('tour-next')) $('tour-next').onclick = function () { if (!tour.on) return; if (tour.i >= TOUR.length - 1) return endTour(true); tour.i++; showTourStep(); };
+if ($('tour-skip')) $('tour-skip').onclick = function () { endTour(false); };
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Escape' || !tour.on || modal) return;
+  if (ui && ui.termOpen) return;   // the first Escape closes an open explainer
+  e.preventDefault(); endTour(false);
+}, true);
 // ------------------------------------------------------------ modals
 // v18.2: dialogs take focus, keep Tab inside, and hand focus back to whatever opened them.
 var FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
@@ -762,7 +823,7 @@ function showMenu() {
   h += '<div class="menu-notes"><div class="kick" style="margin-top:14px">Notes</div><p class="sub">A searchable glossary, plus the explainers and programs you have unlocked. Lab names are fictional; the history and research they reference is real.</p>';
   h += '<div class="menu-search"><input id="qnotes" type="search" placeholder="Search notes" aria-label="Search notes" /></div>';
   h += '<div class="note-list" id="notelist">' + notesHtml('') + '</div></div>';
-  h += '<div class="foot">' + (s.ended ? '<button class="tb" data-act="debrief">Debrief</button>' : '') + '<button class="tb" data-act="assumptions">How this model works</button><button class="tb" data-act="new">New run</button></div>';
+  h += '<div class="foot">' + (s.ended ? '<button class="tb" data-act="debrief">Debrief</button>' : '') + (s.ended ? '' : '<button class="tb" data-act="tour">Show the tour again</button>') + '<button class="tb" data-act="assumptions">How this model works</button><button class="tb" data-act="new">New run</button></div>';
   openModal(h, 'menu-card');
   var q = $('qnotes'); if (q) q.addEventListener('input', function () { $('notelist').innerHTML = notesHtml(q.value); });
 }
@@ -848,6 +909,7 @@ $('veil').addEventListener('click', function (ev) {
   else if (a === 'reallynew') newRun(readMods());
   else if (a === 'debrief') showEnd();
   else if (a === 'assumptions') showAssumptions();
+  else if (a === 'tour') { closeModal(); renderAll(true); startTour(); }
   else if (a === 'copyend') copySummary();
   else if (a === 'copylink') copyShareLink();
   else if (a === 'dlcard') downloadCard();
@@ -920,7 +982,7 @@ document.addEventListener('click', function (ev) {
   renderLab(); save();
 });
 document.addEventListener('click', function (ev) {
-  var b = ev.target.closest('#cutrow [data-act]'); if (!b || b.disabled) return;
+  var b = ev.target.closest('#cutrow [data-act], #cutrow-k [data-act]'); if (!b || b.disabled) return;
   ev.preventDefault();
   if (b.dataset.act === 'layoff') {
     var r = S.layoff(s);
@@ -1082,50 +1144,154 @@ function renderStatus() {
 }
 // ------------------------------------------------------------ plain-language explainers for every readout
 var TERMS = {
+  // ---- readouts in the status bar
   severity: { t: 'What is at stake', b: 'Once control is lost, only the system\'s own goals protect people. If the true-gap test fails, how far it fails sets the outcome: up to 0.40 past the test, humanity is sidelined but survives; 0.40–1.20 past, a takeover that locks in; beyond 1.20, extinction.',
     good: 'Your whole estimate inside the test, so even the worst reading passes.',
     moves: 'Anything that lowers the true gap before control is lost: safety research, holding scaling, interpretability and oversight (which also narrow the estimate). After loss, nothing moves it.',
+    extra: 'These bands are the model\'s assumptions, for exploring the tradeoffs. They are not a forecast.',
     now: function () { var R = S.sevRange(s); return 'Your estimate of the true gap: ' + R.lo.toFixed(2) + '–' + R.hi.toFixed(2) + ' against a test of ≤ ' + R.bar.toFixed(2) + '. It spans ' + tierSpan(R) + '. The true gap can sit outside the estimate.'; } },
   cash: { t: 'Cash', b: 'Money in the bank. Salaries and compute upkeep come out every month; grants and product sales come in.',
+    can: 'Spend it in Your levers and Programs. When money is tight, let staff go or release compute there.',
     good: 'Positive monthly net, or at least several months of runway.',
-    moves: 'Hiring and compute raise costs. Products raise income. Cut staff or release compute in the Lab panel if it runs low. Overdrawn for nine months, the lab folds.',
+    moves: 'Hiring and compute raise costs. Products and wider deployment raise income; grants grow with capability and your safety record. Overdrawn for nine months, the lab folds.',
     now: function () { var n = S.income(s) - S.burn(s); return 'Now: ' + fm(s.money) + ', ' + (n >= 0 ? '+' : '−') + fm(Math.abs(n)) + ' a month.'; } },
   capability: { t: 'Capability', b: 'How powerful your lab\'s best AI system is, on a 0–10 scale. Each era begins at a threshold; 10 is the end of the model.',
+    can: 'Put more of the research split on capability, add staff and compute, and fund capability programs and breakthroughs.',
     good: 'Higher pays the bills and keeps you at the frontier — but it also widens the gap and wears down control.',
-    moves: 'Research effort on the capability side of the split, staff, compute, capability programs, and later AI doing research itself.',
-    now: function () { var nx = S.ERAS[S.eraOf(s.L) + 1]; return 'Now: ' + s.L.toFixed(2) + (nx ? '. Next era (' + nx.name + ') at ' + nx.L + '.' : '.'); } },
+    moves: 'Research on the capability side of the split, staff, compute and capability programs, and later AI doing research itself. It stalls at 2, 4, 6 and 8 until you fund that era\'s breakthrough.',
+    now: function () { var nx = S.ERAS[S.eraOf(s.L) + 1], g = S.gateCap(s); return 'Now: ' + s.L.toFixed(2) + (g < 99 && s.L >= g - 0.02 ? '. Stalled at ' + g.toFixed(1) + ' until you fund the breakthrough.' : nx ? '. Next era (' + nx.name + ') at ' + nx.L + '.' : '.'); } },
   alignment: { t: 'Alignment', b: 'How well your systems\' goals match what people intend, as your tests measure it (0–10). Tests can read higher than the truth.',
+    can: 'Shift the research split toward safety and fund safety programs.',
     good: 'Higher, and kept close to capability.',
-    moves: 'Research effort on the safety side of the split, and safety programs. Evaluations and interpretability make the measurement more trustworthy.',
+    moves: 'Research on the safety side of the split, and safety programs. Evaluations, interpretability, oversight and automated alignment make the measurement more trustworthy.',
     now: function () { return 'Now: ' + s.S.toFixed(2) + ' as tested.'; } },
   gap: { t: 'Gap', b: 'Capability minus measured alignment: how far power has run ahead of your ability to point it.',
+    can: 'Shift the split toward safety, hold scaling once it is offered, or fund evaluations and control protocols to raise the limit.',
     good: 'At or below the limit (the white mark on the bar).',
     moves: 'More safety research narrows it; more capability widens it. Funding evaluations (+0.25) and control protocols (+0.15) raises the limit.',
     extra: 'Over the limit, incidents grow more likely and containment tools fail more often. The limit is a working line; separately, the ending turns on the true gap at the moment control is lost.',
     now: function () { var g = s.L - s.S, sl = S.slack(s); return 'Now: gap ' + (g >= 0 ? '+' : '') + g.toFixed(2) + ', limit ' + sl.toFixed(2) + ' — ' + gapState(g, sl).w + '.'; } },
   control: { t: 'Control', b: 'How well people can still oversee, correct or stop the systems (0–10). It falls as capability grows, fastest once AI improves itself.',
-    good: 'Higher. At about 2, control is lost and cannot come back.',
-    moves: 'Nothing reverses it, and alignment does not restore it. Interpretability, oversight, control protocols, a sandbox, a pause, a treaty and cautious deployment slow the slide.',
+    can: 'Fund evaluations, interpretability, oversight and control protocols; hold scaling; sandbox; deploy cautiously; push for a treaty.',
+    good: 'Higher. At 2, control is lost and cannot come back.',
+    moves: 'Capability pulls it down. Raising alignment does not restore it. Interpretability, oversight, control protocols, a sandbox, a hold, a treaty and cautious deployment each add a fixed margin (listed in the Takeoff panel); they slow the slide, they do not rewind it.',
     now: function () { return 'Now: ' + S.control(s).toFixed(2) + '.'; } },
+  // ---- impact tiles
   sentiment: { t: 'Sentiment', b: 'How the public feels about AI, 0–100.',
     good: 'Above 45 (a treaty needs it). Below 12 for 14 months, emergency law shuts the labs down.',
-    moves: 'Incidents and job losses push it down (a transition program halves the job effect). Useful products, published safety work and frameworks lift it. Powerful systems make people uneasy.' },
+    moves: 'Incidents and job losses push it down (a transition program halves the job effect). Useful products, published safety work and frameworks lift it. Powerful systems make people uneasy. Lobbying lowers it for good.' },
   regulation: { t: 'Regulation', b: 'How tightly governments oversee frontier AI, 0–100.',
+    can: 'Back binding rules or lobby against them, under Policy in Your levers.',
     good: 'Depends on your goal: it slows everyone\'s research and revenue a little, cuts incident risk, and a treaty needs at least 35.',
-    moves: 'Rises when sentiment falls and as the frontier advances. Advocacy and reporting rules raise it; lobbying lowers it.' },
+    moves: 'Rises when sentiment falls and as the frontier advances. Advocacy, frameworks and reporting rules raise it; lobbying lowers it.' },
   record: { t: 'Safety record', b: 'Your credibility as a careful actor.',
-    good: 'Higher helps treaty talks and the odds that safety work spreads to rivals.',
+    good: 'Higher helps treaty talks, and adds to your grants.',
     moves: 'Frameworks, reporting, publishing, disclosure, advocacy and a safety-weighted split raise it. Rushing evals and lobbying lower it.' },
   security: { t: 'Security', b: 'How hard your model weights are to steal, from Level 1 to Level 5.',
     good: 'Higher, from capability 4 on, when theft becomes possible.',
-    moves: 'Security programs and decisions. A stolen model narrows rivals\' lead and cannot be recalled.' },
+    moves: 'Security programs and decisions. A theft puts the Bloc program within 0.25 of your capability, and it cannot be recalled.' },
   incidents: { t: 'Incidents', b: 'Public failures of AI systems — yours or the field\'s.',
     good: 'Few. Each one hurts sentiment and pushes regulation up.',
-    moves: 'More likely over the gap limit, with wider deployment, and in later eras. Evaluations and control protocols cut the risk; so does regulation.' }
+    moves: 'From capability 5: more likely over the gap limit, with wider deployment, and in later eras. Evaluations and control protocols cut the risk; so does regulation.' },
+  // ---- v19: panels
+  levers: { t: 'Your levers', b: 'Everything you control in the lab, in one place: staff, compute, power, the research split, deployment, policy and the treaty. Decisions in the inbox and programs are the other places you act.',
+    can: 'Hire or let staff go, add or release compute, build datacenters, set the split, hold scaling, choose how widely to deploy, back or lobby against rules, and follow a treaty.',
+    good: 'Spending that keeps you near the frontier without letting the gap run past the limit.',
+    moves: 'Cash sets what you can afford. Levers open up as the run goes on: deployment with your first product or at capability 3, backing rules at 3, power and lobbying at 4, Hold once AI does research itself.' },
+  lab: { t: 'Your lab', b: 'The readout: cash, monthly net, runway, alignment in detail and research multipliers. Nothing here is a control; it shows what your levers add up to.',
+    good: 'A positive net, or runway well beyond your next program.',
+    moves: 'Your levers, programs and decisions. Grants grow with capability and your safety record; sales grow with products and deployment.',
+    now: function () { var n = S.income(s) - S.burn(s); return 'Now: ' + fm(s.money) + ', ' + (n >= 0 ? '+' : '−') + fm(Math.abs(n)) + ' a month.'; } },
+  researchers: { t: 'Researchers', b: 'Your staff. They do the research on both sides of the split. Output grows with staff and compute together, with diminishing returns on each.',
+    can: 'Hire a round, about a fifth more staff. When money is tight (overdrawn, losing money, or six months of runway or less), let a round go to cut burn; leavers get some severance.',
+    good: 'Enough staff to use your compute, at a payroll you can carry.',
+    moves: 'Each hire adds salary every month, and salaries rise with capability. Hiring costs a quarter less while 55% or more of research goes to safety. Overdrawn, staff start to leave.',
+    now: function () { return 'Now: ' + fmtN(s.R) + ' researchers' + (s.stats && s.stats.lastStaff != null ? ', ' + fm(s.stats.lastStaff) + ' a month in salaries' : '') + '.'; } },
+  compute: { t: 'Compute', b: 'Chips for training and running models. Research scales with compute as well as staff. From capability 4, compute only counts if you have the power to run it.',
+    can: 'Add a batch, about a quarter more. When money is tight, release a batch for about 40% of today\'s price.',
+    good: 'Enough to keep your staff productive, inside your powered capacity.',
+    moves: 'Chip prices halve every 30 months but rise with capability. Upkeep is a monthly cost. Export controls, a cloud partner and a fab deal change prices.',
+    now: function () { return 'Now: ' + fmtN(s.K) + (s.cap != null ? ', ' + fmtN(Math.min(s.K, s.cap)) + ' powered' : '') + '.'; } },
+  power: { t: 'Power and datacenters', b: 'From capability 4, compute needs power. Compute beyond your powered capacity sits idle. A datacenter adds about 40% more capacity once it is built.',
+    can: 'Build a datacenter, up to two at a time. Each takes about 6 months: 3 with gas turbines, 9 with a nuclear deal, 4 abroad.',
+    good: 'Powered capacity a step ahead of the compute you plan to add.',
+    moves: 'Building a datacenter does not itself change sentiment or regulation. Energy decisions can: a clean power deal lifts sentiment a little, cheap power lowers it a little, and sites abroad weaken security.',
+    now: function () { return s.cap == null ? 'Not needed yet. Power starts to matter at capability 4.' : 'Now: ' + fmtN(Math.min(s.K, s.cap)) + ' of ' + fmtN(s.cap) + ' powered' + (s.dcQ.length ? ', ' + s.dcQ.length + ' under construction' : '') + '.'; } },
+  split: { t: 'Research split', b: 'How your researchers divide their time between capability (more powerful systems, more revenue) and safety (alignment). It is the main dial on the gap.',
+    can: 'Drag the slider. Once AI does research itself, Hold stops capability work entirely.',
+    good: 'Enough capability to stay funded and near the frontier, enough safety to keep the gap under the limit.',
+    moves: 'Piling onto capability has diminishing returns. Once AI improves AI, at least 70% of AI research goes to capability whatever you set (50% with control protocols). A safety-weighted split builds your safety record and makes hiring cheaper. The press notices big moves.',
+    now: function () { var r = S.rates(s); return 'Now: ' + Math.round(s.alloc * 100) + '% capability. Capability +' + (r.dL * 12).toFixed(2) + '/yr, alignment +' + (r.dS * 12).toFixed(2) + '/yr.'; } },
+  hold: { t: 'Hold scaling', b: 'Stops all capability work, including AI-run research. Staff and AI labor turn to safety while it holds.',
+    can: 'Hold, and resume when you choose.',
+    good: 'Holding while the gap is over the limit buys alignment time and slows the loss of control.',
+    moves: 'While held: control +0.7, product revenue falls 40%, rivals push harder, and unused compute builds an overhang that makes training run hot when you resume.' },
+  deployment: { t: 'Deployment', b: 'How widely you release what you build: Cautious, Standard or Aggressive.',
+    can: 'Pick one. Each option shows its sales, net, and incident and misuse risk.',
+    good: 'The revenue you need, at a risk you can carry.',
+    moves: 'Wider release multiplies product sales (×0.5, ×1, ×1.7), incident risk (×0.6, ×1, ×1.5), misuse risk and the pace of automation. From capability 6, Cautious adds 0.2 to control and Aggressive takes 0.3 away.' },
+  policy: { t: 'Policy', b: 'Your lab\'s public stance on binding rules for frontier AI.',
+    can: 'Back binding rules (from capability 3) or lobby against them (from 4). Each can be used once every 12 months.',
+    good: 'Depends on your plan: rules slow everyone and make a treaty possible; lobbying buys speed and costs trust.',
+    moves: 'Backing rules: regulation +10 now and its long-run level +6, sentiment +2, safety record up. Lobbying: regulation −12 now and its long-run level −12, sentiment −3 now and its long-run level −4, safety record −2.' },
+  treaty: { t: 'International treaty', b: 'A summit to cap frontier training for every lab. If a deal is reached, your growth falls to about 6% of the uncapped rate for 24 months; then you choose to hold, extend or lift.',
+    can: 'Propose it in Programs once the requirements are met. The summit follows 3 months later.',
+    good: 'Requirements met, verification in place, and odds high enough before you call it.',
+    moves: 'Needs a published framework, reporting rules, a lab at capability 6+, sentiment 45+ and regulation 35+ (48 and 38 for a state program). Odds rise with your safety record, sentiment, disclosure and verification. Without verification, the Bloc program can slip the cap.' },
+  aligndetail: { t: 'Alignment in detail', b: 'True alignment blends three facets: specification (the goals you wrote down), robustness (holding up under pressure) and honesty (not hiding what it does). Your tests report one number, which can read higher than the blend.',
+    good: 'All three rising together. Honesty counts for more as capability grows.',
+    moves: 'Different programs lift different facets: spec-gaming work lifts specification, robustness training lifts robustness, oversight and interpretability lift honesty. RLHF lifts the tested number more than it lifts honesty.' },
+  takeoff: { t: 'Takeoff', b: 'Appears once AI improves AI. It shows control, the gap you can measure, the true-gap test taken at loss of control, and what is at stake if it fails.',
+    can: 'Arm a tripwire, sandbox the system, or try a kill switch. Each costs money and can fail; failure odds rise with the gap and with capability.',
+    good: 'Control above 2 for as long as possible, and your estimate of the true gap inside the test.',
+    moves: 'Safety programs, a hold, a treaty and cautious deployment slow the slide. None of them rewinds it.' },
+  chart: { t: 'The chart', b: 'Capability, measured alignment and control over time, with rivals behind them. The band is test uncertainty; the line is your gap limit; diamonds are your decisions.',
+    good: 'Alignment tracking capability closely, inside the limit.',
+    moves: 'You watch this; you change it from your levers, programs and decisions.' },
+  news: { t: 'News', b: 'What the world notices: your moves, rivals, incidents, policy and the economy.',
+    good: 'Read it for early warnings. It is a record, not a control.',
+    moves: 'Your levers and decisions often make the news; the press reacts when your split or deployment changes. Incidents and rivals arrive on their own.' },
+  tiles: { t: 'Impact', b: 'Five readouts on the world around your lab: sentiment, regulation, your safety record, security and incidents. Each one opens its own explainer.',
+    good: 'Sentiment and your record high enough for a treaty; incidents rare.',
+    moves: 'They follow your choices with a lag, and the world moves them too. None of them is a control.' },
+  rivals: { t: 'The race', b: 'Every lab\'s capability, yours included, with each rival\'s posture and its change over the past year.',
+    good: 'Close enough not to be overtaken, without racing past your own alignment.',
+    moves: 'Rivals speed up when they fall behind and when you hold. Publishing your research helps them. A treaty slows them; without verification, the Bloc program can slip the cap. A rival that reaches 10 first ends the run on its terms.' },
+  labor: { t: 'Work automated', b: 'Share of tasks done by AI, by sector. Desk work goes first; physical work follows once robots ship.',
+    good: 'Gains people can absorb. Fast job losses turn sentiment against AI, and sustained mass automation can end the run in backlash.',
+    moves: 'Capability above 5.6, wider deployment and enterprise products speed it; regulation slows it a little. A transition fund halves its hit on sentiment.' },
+  agents: { t: 'Agents at work', b: 'From capability 6, AI agents take actions on their own. This log shows what they are doing, including the odd things.',
+    good: 'Few odd entries.',
+    moves: 'Capability and deployment widen what agents do. Each agent incident wears control down a little.' },
+  inbox: { t: 'Inbox', b: 'Decisions that need you, and briefings on what just changed.',
+    can: 'Answer a decision. Each one gives you 4 months; then your board decides for you, using the option marked board default.',
+    good: 'Answer while you can. Some answers are only open to a lab that can afford them.',
+    moves: 'Decisions arrive as the run unfolds; some depend on your earlier choices.' },
+  programs: { t: 'Programs', b: 'Research, products, security and policy you fund once. Each one changes the run for good.',
+    can: 'Fund any program you can afford once capability reaches its level. A breakthrough is required to pass capability 2, 4, 6 and 8.',
+    good: 'A mix: breakthroughs to keep moving, safety programs to keep the gap in check.',
+    moves: 'Later programs cost more. Some need others first. A second treaty proposal costs double.' },
+  // ---- v19: terms you'll hear (open questions, not verdicts)
+  agi: { t: 'AGI', b: 'Artificial general intelligence: a system that can do most of the cognitive work people do, including AI research itself. In this model it is the era from capability 8.',
+    open: 'Is it one threshold or a blur of uneven skills? Those who expect it soon may underrate what is still missing; those who doubt it may underrate how fast missing pieces have arrived.',
+    extra: 'The model assumes AGI is reachable on this path. That is a position in a live debate, explored here, not forecast.' },
+  asi: { t: 'ASI', b: 'Artificial superintelligence: systems far more capable than people at nearly everything, including improving themselves. Here it is capability 10, the end of the model.',
+    open: 'Does capability keep compounding past human level, or meet hard limits? Those who expect a ceiling may underrate self-improvement; those who expect a sudden leap may underrate the friction of the physical world.',
+    extra: 'This model treats loss of control as likely by this point. That is an exploration, not a forecast.' },
+  rsi: { t: 'RSI: recursive self-improvement', b: 'AI doing the research that makes the next AI better, so progress feeds on itself. Here it begins when you fund the Automated AI researcher; from then on, at least 70% of that AI research goes to capability (50% with control protocols).',
+    open: 'How fast does it compound, and can people stay in the loop? Some may overrate how smoothly it scales; others may underrate how quickly oversight falls behind.',
+    extra: 'Each run draws a slow, middle or fast takeoff. The draw is part of the exploration, not a forecast.' },
+  xrisk: { t: 'X-risk: existential risk', b: 'The risk of an outcome that ends humanity, or removes its say over the future for good. In this model, extinction is one possible ending.',
+    open: 'How likely is it, and through what path? Those who dismiss it may underrate how hard it is to correct a more capable system; those who focus on it alone may underrate nearer harms such as misuse and job loss.',
+    extra: 'The odds in this model come from its assumptions. They are for exploring tradeoffs, not a forecast.' },
+  lossctl: { t: 'Loss of control', b: 'The point where people can no longer reliably oversee, correct or stop an AI system. Here it happens when control falls to 2, and it does not come back. From then on, only the system\'s own alignment decides what happens.',
+    open: 'Is it a moment or a slow drift, and would anyone notice? Some may overrate how long people stay in the loop; others may underrate what monitoring and control methods can still do.',
+    extra: 'In this model, how far the true gap misses the test at that moment sets the outcome: sidelined, takeover or extinction. An exploration, not a forecast.' }
 };
 function fillTerm(id) {
   var d = TERMS[id], el = $('termpop'); if (!d || !el) return;
-  var h = '<h4>' + esc(d.t) + '</h4><p>' + esc(d.b) + '</p><dl><dt>Good</dt><dd>' + esc(d.good) + '</dd><dt>Moves it</dt><dd>' + esc(d.moves) + '</dd></dl>' + (d.extra ? '<p style="margin-top:6px;color:var(--mute)">' + esc(d.extra) + '</p>' : '') + (d.now && s ? '<div class="now">' + esc(d.now()) + '</div>' : '');
+  var dl = (d.can ? '<dt>You can</dt><dd>' + esc(d.can) + '</dd>' : '') + (d.good ? '<dt>Good</dt><dd>' + esc(d.good) + '</dd>' : '') + (d.moves ? '<dt>Moves it</dt><dd>' + esc(d.moves) + '</dd>' : '');
+  var h = '<h4>' + esc(d.t) + '</h4><p>' + esc(d.b) + '</p>' + (dl ? '<dl>' + dl + '</dl>' : '') + (d.open ? '<p class="openq"><b>Open question</b>' + esc(d.open) + '</p>' : '') + (d.extra ? '<p class="tx">' + esc(d.extra) + '</p>' : '') + (d.now && s && !document.body.classList.contains('land-on') ? '<div class="now">' + esc(d.now()) + '</div>' : '');
   if (el.innerHTML !== h) el.innerHTML = h;
 }
 function termAvoidRects() {
@@ -1215,16 +1381,45 @@ function placeTerm0(anchor) {
   el.style.left = Math.round(left) + 'px';
   el.style.top = Math.round(top) + 'px';
 }
-function openTerm(id, anchor) {
+// v19: a click, tap, Enter or Space pins the explainer; on a fine pointer, 300ms of hover opens it and leaving closes it unless pinned
+function openTerm(id, anchor, how) {
   var el = $('termpop'); if (!el || !TERMS[id]) return;
   if (el.parentNode !== document.body) document.body.appendChild(el);
-  if (ui.termOpen === id && !el.hidden) return closeTerm();
-  ui.termOpen = id; ui.termAnchor = anchor; fillTerm(id); el.hidden = false; termY = window.scrollY;
-  if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', 'Explainer');
+  clearTimeout(termHoverT); clearTimeout(termLeaveT);
+  if (ui.termOpen === id && ui.termAnchor === anchor && !el.hidden) {
+    if (how === 'hover') return;
+    if (!ui.termPinned) { ui.termPinned = true; return; }
+    return closeTerm();
+  }
+  if (ui.termAnchor && ui.termAnchor.classList) ui.termAnchor.classList.remove('on');
+  ui.termOpen = id; ui.termAnchor = anchor; ui.termPinned = how !== 'hover'; fillTerm(id); el.hidden = false; termY = window.scrollY;
+  if (anchor && anchor.classList) anchor.classList.add('on');
+  el.setAttribute('aria-label', 'Explainer: ' + TERMS[id].t);
   placeTerm(anchor);
 }
-var termY = 0;
-function closeTerm(refocus) { var el = $('termpop'), a = ui && ui.termAnchor, was = el && !el.hidden; if (el) el.hidden = true; if (ui) { ui.termOpen = null; ui.termAnchor = null; } if (refocus && was && a && document.contains(a)) { try { a.focus({ preventScroll: true }); } catch (e) {} } }
+var termY = 0, termHoverT = 0, termLeaveT = 0;
+function closeTerm(refocus) { clearTimeout(termHoverT); clearTimeout(termLeaveT); var el = $('termpop'), a = ui && ui.termAnchor, was = el && !el.hidden; if (el) el.hidden = true; if (a && a.classList) a.classList.remove('on'); if (ui) { ui.termOpen = null; ui.termAnchor = null; ui.termPinned = false; } if (refocus && was && a && document.contains(a)) { try { a.focus({ preventScroll: true }); } catch (e) {} } }
+var hoverFine = window.matchMedia ? window.matchMedia('(hover: hover) and (pointer: fine)') : null;
+document.addEventListener('pointerover', function (e) {
+  if (!hoverFine || !hoverFine.matches || e.pointerType !== 'mouse' || !ui || !e.target.closest) return;
+  if (e.target.closest('#termpop')) { clearTimeout(termLeaveT); return; }
+  var a = e.target.closest('[data-term]'); if (!a) return;
+  clearTimeout(termLeaveT);
+  if (ui.termOpen && ui.termAnchor === a) return;
+  if (ui.termOpen && ui.termPinned) return;   // a pinned explainer stays until it is dismissed
+  clearTimeout(termHoverT);
+  termHoverT = setTimeout(function () { if (document.contains(a) && a.matches(':hover') && !(ui.termOpen && ui.termPinned)) openTerm(a.getAttribute('data-term'), a, 'hover'); }, 300);
+});
+document.addEventListener('pointerout', function (e) {
+  if (e.pointerType !== 'mouse' || !ui || !e.target.closest) return;
+  var a = e.target.closest('[data-term], #termpop'); if (!a) return;
+  var to = e.relatedTarget; if (to && a.contains(to)) return;
+  if (a.matches('[data-term]')) clearTimeout(termHoverT);
+  if (!ui.termOpen || ui.termPinned) return;
+  if (to && to.closest && (to.closest('#termpop') || to === ui.termAnchor || (ui.termAnchor && ui.termAnchor.contains(to)))) return;
+  clearTimeout(termLeaveT);
+  termLeaveT = setTimeout(function () { if (ui.termOpen && !ui.termPinned) closeTerm(); }, 160);
+});
 document.addEventListener('click', function (e) {
   var a = e.target.closest && e.target.closest('[data-term]');
   if (a) { e.preventDefault(); openTerm(a.getAttribute('data-term'), a); return; }
@@ -1327,12 +1522,11 @@ function renderLab() {
   if (s.money < 0) rw = '<div class="warnline badline">Overdrawn. Staff are leaving. ' + Math.max(0, Math.ceil(9 - s.broke)) + ' months before the lab folds.</div>';
   else if (net < 0) rw = '<div class="warnline">Runway: about ' + Math.max(0, Math.floor(s.money / -net)) + ' months at this burn.</div>';
   $('runway').innerHTML = rw;
-  var cut = $('cutrow');
+  var cut = $('cutrow'), cutK = $('cutrow-k');
   if (cut) {
     var tight = S.canRestructure(s);
-    cut.style.display = tight && !s.ended ? 'flex' : 'none';
-    cut.classList.toggle('show', tight && !s.ended);
-    var lb = cut.querySelector('[data-act=layoff]'), rb = cut.querySelector('[data-act=release]');
+    [cut, cutK].forEach(function (c) { if (!c) return; c.style.display = tight && !s.ended ? 'flex' : 'none'; c.classList.toggle('show', tight && !s.ended); });
+    var lb = cut.querySelector('[data-act=layoff]'), rb = cutK && cutK.querySelector('[data-act=release]');
     if (lb) { lb.disabled = !tight || s.R <= 3 || !!s.ended; lb.classList.toggle('can', tight && s.R > 3 && !s.ended); }
     if (rb) { rb.disabled = !tight || s.K <= 2 || !!s.ended; rb.classList.toggle('can', tight && s.K > 2 && !s.ended); }
   }
@@ -1383,9 +1577,9 @@ function renderLab() {
   var rh = '<div class="rr"><span style="color:var(--cap)">Capability +' + (r.dL * 12).toFixed(2) + '/yr</span><span style="color:var(--safe)">Alignment +' + (r.dS * 12).toFixed(2) + '/yr</span></div><div class="rt">' + trend + '</div>' + (halt ? '<div class="sub">' + esc(halt) + '</div>' : '');
   if ($('rates').innerHTML !== rh) $('rates').innerHTML = rh;
   var fl = S.rsiFloor(s);
-  if (S.has(s, 'autoresearch')) { $('rsi').style.display = ''; $('rsi').textContent = s.hold ? 'Scaling is held. Rivals are not holding.' : 'Self-improvement: at least ' + pct(fl) + ' of AI research goes to capability whatever you set.'; }
+  if (S.has(s, 'autoresearch')) { $('rsi').style.display = ''; var rsiH = s.hold ? 'Scaling is held. Rivals are not holding.' : '<span class="inl" data-term="rsi" role="button" tabindex="0">Self-improvement</span>: at least ' + pct(fl) + ' of AI research goes to capability whatever you set.'; var rsiEl = $('rsi'); if (rsiEl._h !== rsiH) { rsiEl.innerHTML = rsiH; rsiEl._h = rsiH; } }
   else $('rsi').style.display = 'none';
-  $('hold').style.display = S.has(s, 'autoresearch') ? '' : 'none'; $('hold').classList.toggle('on', !!s.hold); $('hold').textContent = s.hold ? 'Resume scaling' : 'Hold scaling';
+  $('hold').style.display = S.has(s, 'autoresearch') ? '' : 'none'; $('hold').classList.toggle('on', !!s.hold); $('hold').textContent = s.hold ? 'Resume scaling' : 'Hold scaling'; if ($('hold-i')) $('hold-i').hidden = !S.has(s, 'autoresearch');
   renderMults(); renderWallNote(); renderDeployCompare(); renderTreatyBox();
   var dl = S.deployLevel(s);
   [].forEach.call($('deploy').children, function (b) { b.classList.toggle('on', +b.dataset.d === s.deploy); b.disabled = s.forcedCautious > 0; });
@@ -1531,8 +1725,9 @@ function renderWallNote() {
 function renderTreatyBox() {
   var el = $('treaty-box'); if (!el) return;
   var show = !!(s.treaty || s.summitAt != null || S.has(s, 'framework') || S.has(s, 'reporting') || S.visible(s, S.PBY.treaty));
+  if ($('lv-treaty')) $('lv-treaty').hidden = !show;
   if (!show) { el.classList.remove('show'); el.innerHTML = ''; return; }
-  var h = '<div class="kick">International treaty</div>';
+  var h = '';
   var r = S.rates(s);
   if (s.treaty) {
     var need = s.treaty.holdFor || 24, held = s.t - s.treaty.start;
@@ -1564,7 +1759,7 @@ function renderTreatyBox() {
     h += '<div class="tb-rows"><div><span>Deal odds now</span><b class="num">' + pct(S.summitOdds(s)) + '</b></div>';
     h += '<div><span>If agreed</span><b>everyone slows sharply for 24 months</b></div>';
     h += '<div><span>Verification</span><b>' + (S.has(s, 'verify') ? 'hardware in place' : 'none — the Bloc can slip the cap') + '</b></div></div>';
-    h += '<details class="tb-more"><summary>Full terms' + '<span class="fold-cue" aria-hidden="true"><span class="fold-word"></span><i class="chev"></i></span>' + '</summary><p class="sub">You and other commercial labs slow to about 6% of the uncapped growth rate for 24 months, then choose to hold, extend or lift. The Bloc program — the nation-state rival — slows to about 18% without hardware-enabled verification, or about 5% with it.</p></details>';
+    h += '<details class="tb-more"><summary>Full terms' + '<span class="fold-cue" aria-hidden="true"><span class="fold-word"></span><i class="chev"></i></span>' + '</summary><p class="sub">You slow to about 6% of the uncapped growth rate and other commercial labs to about 5%, for 24 months, then choose to hold, extend or lift. The Bloc program — the nation-state rival — slows to about 18% without hardware-enabled verification, or about 5% with it. Without verification it may miss the cap; from then on it grows at about 45%.</p></details>';
   }
   el.innerHTML = h;
   el.classList.add('show');
@@ -1613,7 +1808,7 @@ function renderInbox(force) {
     var h = '';
     s.inbox.forEach(function (x) {
       var e = S.EBY[x.id], ready = now - ui.inboxSeen[x.k] >= CLICK_DELAY;
-      h += '<div class="dec' + (ready ? '' : ' wait') + (now - ui.inboxSeen[x.k] < 2400 ? ' fresh' : '') + '" data-id="' + x.id + '" data-k="' + x.k + '"><div class="kick"><span>Decision · ' + S.dateStr(x.t) + '</span><span class="due num"></span></div><div class="bar"><b style="background:var(--warn)"></b></div><h3>' + esc(e.title) + '</h3><p>' + esc(x.txt) + '</p>';
+      h += '<div class="dec' + (ready ? '' : ' wait') + (now - ui.inboxSeen[x.k] < 2400 ? ' fresh' : '') + '" data-id="' + x.id + '" data-k="' + x.k + '"><div class="kick"><span class="yc">Your call</span><span class="due num"></span></div><div class="bar"><b style="background:var(--warn)"></b></div><h3>' + esc(e.title) + '</h3><p>' + esc(x.txt) + '</p>';
       e.opts.forEach(function (o, i) { var c = o.cost ? o.cost(s) : 0, def = i === (e.def != null ? e.def : 0); h += '<button class="opt' + (def ? ' def' : '') + '" data-opt="' + i + '"><b>' + esc(o.label) + '<em>' + (c ? fm(c) : '') + (def ? (c ? ' · ' : '') + 'board default' : '') + '</em></b><span>' + esc(o.note) + '</span></button>'; });
       h += '</div>';
     });
@@ -1637,7 +1832,7 @@ function renderInbox(force) {
   [].forEach.call($('inbox').querySelectorAll('.dec'), function (d) {
     var k = +d.dataset.k, it = s.inbox.filter(function (x) { return x.k === k; })[0]; if (!it) return;
     var left = Math.max(0, it.due - s.t), e = S.EBY[it.id];
-    d.querySelector('.due').textContent = 'board decides in ' + Math.ceil(left) + ' mo';
+    d.querySelector('.due').textContent = Math.ceil(left) + (Math.ceil(left) === 1 ? ' month' : ' months') + ' left, then the board decides';
     d.querySelector('.bar b').style.width = (left / S.DUE * 100) + '%';
     if (d.classList.contains('wait') && now - ui.inboxSeen[k] >= CLICK_DELAY) d.classList.remove('wait');
     [].forEach.call(d.querySelectorAll('.opt'), function (b) { var o = e.opts[+b.dataset.opt], short = !!(o.cost && s.money < o.cost(s)); b.disabled = short || !!s.ended; b.classList.toggle('short', short); var em = b.querySelector('em'); if (em && short) { if (!em.dataset.base) em.dataset.base = em.textContent; em.innerHTML = '<span class="cant">can\'t afford</span>' + (em.dataset.base ? ' · ' + esc(em.dataset.base) : ''); } });
@@ -1659,7 +1854,7 @@ function renderProjects(force) {
       if (p.id === 'treaty' && !s.treaty) {
         var needP = isState() ? 48 : 45, needR = isState() ? 38 : 35;
         var reqs = ['a published framework', 'reporting rules', 'a lab at capability 6+', 'sentiment ' + needP + '+', 'regulation ' + needR + '+'];
-        odds = '<div class="fx treaty-fx"><div>Deal odds now: about ' + pct(S.summitOdds(s)) + '. Caps frontier training for everyone for 24 months.</div><div class="sub">Requirements and full terms are in the treaty box under Deployment' + (window.innerWidth <= 760 ? ', on the Lab tab' : '') + '.</div></div>';
+        odds = '<div class="fx treaty-fx"><div>Deal odds now: about ' + pct(S.summitOdds(s)) + '. Caps frontier training for everyone for 24 months.</div><div class="sub">Requirements and full terms are under Treaty in Your levers' + (window.innerWidth <= 760 ? ', on the Lab tab' : '') + '.</div></div>';
       }
       if (p.id === 'synthetic' && (dataWallOn(s) || dataWallNear(s))) {
         var r0 = S.rates(s), nowY = r0.dL * 12, afterY = dataWallOn(s) ? r0.dL * 2 * 12 : r0.dL * 12;
@@ -1751,6 +1946,8 @@ function renderTakeoff() {
   var etaShort = s.flags.killed ? 'clusters dark' : s.hold ? 'scaling held' : eta == null ? 'no path to 10 yet' : eta < 1 ? '< 1 month to 10' : eta < 18 ? '~' + eta.toFixed(1) + ' months to 10' : '~' + (eta / 12).toFixed(1) + ' years to 10, and shrinking';
   var pill = s.flags.controlLost ? ['lost', 'Control is gone'] : s.flags.killed || s.hold ? ['held', 'Takeoff, held'] : ['run', 'Self-improvement running'];
   var h = '<div class="to-head"><span class="to-pill ' + pill[0] + '">' + pill[1] + '</span><span class="' + etaCls + '">' + etaShort + '</span></div>';
+  var lc = '<span class="inl" data-term="lossctl" role="button" tabindex="0">loss of control</span>', xr = '<span class="inl" data-term="xrisk" role="button" tabindex="0">human extinction</span>';
+  h += '<p class="to-lead">' + (s.flags.controlLost ? 'Control is gone: this was ' + lc + '. Alignment alone now sets the outcome, up to ' + xr + '.' : 'AI is now improving AI. If control falls to 2, that is ' + lc + ', and it does not come back. From then on, alignment alone sets the outcome, up to ' + xr + '.') + '</p>';
   h += '<p class="to-lede">AI is now doing most of your research, so progress compounds. Two numbers decide how this ends: <b>control</b>, and the <b>true gap</b> when control runs out.</p>';
   var tb = S.testBar(s), mx = Math.max(2, sl * 2.2, g + u + 0.3, tb.bar * 1.6);
   function pc(v) { return Math.max(0, Math.min(100, v / mx * 100)); }
@@ -1783,7 +1980,7 @@ function renderTakeoff() {
     var dis = armed || s.money < c || !!s.ended || (id !== 'kill' && s.flags.killed);
     var copy = S.containToolCopy(s, id), short = copy.split(/(?<=\.)\s/)[0];
     var meta = armed ? (s.flags.tripFailed && id === 'tripwire' || s.flags.killFailed && id === 'kill' ? 'failed' : 'in place') : fm(c) + ' · fails ~' + Math.round(o * 100) + '%';
-    return '<button type="button" class="tb' + (armed ? ' on' : '') + (!dis && !armed ? ' can' : '') + '" data-ctl="' + id + '"' + (dis ? ' disabled' : '') + ' title="' + esc(copy) + '"><span class="t1"><b>' + label + '</b><em class="num">' + meta + '</em></span><small>' + esc(short) + '</small></button>';
+    return '<button type="button" class="tb lever' + (armed ? ' on' : '') + (!dis && !armed ? ' can' : '') + '" data-ctl="' + id + '"' + (dis ? ' disabled' : '') + ' title="' + esc(copy) + '"><span class="t1"><b>' + label + '</b><em class="num">' + meta + '</em></span><small>' + esc(short) + '</small></button>';
   }
   h += '<div class="kick to-kick">Containment <span>' + esc(S.containEffNote(s)) + '</span></div>';
   h += '<div class="ctl to-tools">';
@@ -1910,7 +2107,8 @@ function renderEraTrack() {
     if (e.id === 'agents' || e.id === 'agi') cls += ' risk';
     if (e.id === 'asi') cls += ' danger';
     var label = { ml: 'ML', nn: 'Nets', llm: 'LLMs', agents: 'Agents', agi: 'AGI', asi: 'ASI' }[e.id] || e.name;
-    return '<div class="' + cls + '"' + (i === cur ? ' aria-current="step"' : '') + '><i class="ep"><b></b></i><span class="en">' + esc(label) + '</span><span class="eL num">' + (i ? e.L : '0') + '</span></div>';
+    var term = e.id === 'agi' ? 'agi' : e.id === 'asi' ? 'asi' : '';
+    return '<div class="' + cls + '"' + (i === cur ? ' aria-current="step"' : '') + (term ? ' data-term="' + term + '" role="button" tabindex="0" aria-label="' + (term === 'agi' ? 'AGI' : 'ASI') + ' ' + (i ? e.L : '0') + (term === 'asi' ? ', superintelligence' : '') + ': what it means"' : '') + '><i class="ep"><b></b></i><span class="en">' + esc(label) + '</span> <span class="eL num">' + (i ? e.L : '0') + '</span></div>';
   }).join('');
   if (h !== renderEraTrack.last) { el.innerHTML = h; renderEraTrack.last = h; }
   var nx = S.ERAS[cur + 1], fr = nx ? Math.max(0, Math.min(1, (s.L - S.ERAS[cur].L) / (nx.L - S.ERAS[cur].L))) : 1;
@@ -2302,7 +2500,7 @@ var lastT = performance.now(), lastUI = 0, wasEnded = false;
 function frame(now) {
   var dt = Math.min(0.25, (now - lastT) / 1000); lastT = now;
   var land = $("landing");
-  var running = !s.ended && !s.pendingEnd && !modal && !paused && !endBeatOpen && (!land || land.hidden);
+  var running = !s.ended && !s.pendingEnd && !modal && !paused && !tour.on && !endBeatOpen && (!land || land.hidden);
   if (running) {
     s.playMs = (s.playMs || 0) + dt * 1000;
     var spm = s.t < 18 ? 4 : SEC_PER_MONTH[S.eraOf(s.L)];   // a quicker first year and a half while you learn the controls

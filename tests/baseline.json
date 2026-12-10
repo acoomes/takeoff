@@ -1,0 +1,3004 @@
+{
+ "sim": "a9da5cad489b2d89f372686dfea879e52aee98e6",
+ "mods": {},
+ "sets": {
+  "1-40": {
+   "race": {
+    "counts": {
+     "backlash": 9,
+     "extinction": 29,
+     "misuse": 2
+    },
+    "good": 0,
+    "runs": [
+     {
+      "end": "backlash",
+      "t": 124.8,
+      "L": 9.4718
+     },
+     {
+      "end": "extinction",
+      "t": 121.2,
+      "L": 10.0074
+     },
+     {
+      "end": "extinction",
+      "t": 123.15,
+      "L": 10.0086
+     },
+     {
+      "end": "extinction",
+      "t": 129.25,
+      "L": 10.001
+     },
+     {
+      "end": "backlash",
+      "t": 118.9,
+      "L": 8.7477
+     },
+     {
+      "end": "extinction",
+      "t": 126.45,
+      "L": 10.0073
+     },
+     {
+      "end": "backlash",
+      "t": 120.8,
+      "L": 8.6632
+     },
+     {
+      "end": "extinction",
+      "t": 128.85,
+      "L": 10.0095
+     },
+     {
+      "end": "extinction",
+      "t": 120.3,
+      "L": 10.009
+     },
+     {
+      "end": "extinction",
+      "t": 125.1,
+      "L": 10.0168
+     },
+     {
+      "end": "extinction",
+      "t": 127.55,
+      "L": 10.0126
+     },
+     {
+      "end": "extinction",
+      "t": 123.45,
+      "L": 10.0079
+     },
+     {
+      "end": "extinction",
+      "t": 131.9,
+      "L": 10.0074
+     },
+     {
+      "end": "extinction",
+      "t": 121.85,
+      "L": 10.016
+     },
+     {
+      "end": "extinction",
+      "t": 123.9,
+      "L": 10.0127
+     },
+     {
+      "end": "extinction",
+      "t": 123.75,
+      "L": 10.0207
+     },
+     {
+      "end": "extinction",
+      "t": 123.5,
+      "L": 10.0101
+     },
+     {
+      "end": "extinction",
+      "t": 118.95,
+      "L": 10.0052
+     },
+     {
+      "end": "extinction",
+      "t": 124.6,
+      "L": 10.0028
+     },
+     {
+      "end": "extinction",
+      "t": 120.5,
+      "L": 10.0055
+     },
+     {
+      "end": "backlash",
+      "t": 117.6,
+      "L": 9.7529
+     },
+     {
+      "end": "extinction",
+      "t": 135.95,
+      "L": 10.0045
+     },
+     {
+      "end": "extinction",
+      "t": 132.05,
+      "L": 10.0011
+     },
+     {
+      "end": "backlash",
+      "t": 123.25,
+      "L": 9.8332
+     },
+     {
+      "end": "extinction",
+      "t": 124.7,
+      "L": 10.004
+     },
+     {
+      "end": "extinction",
+      "t": 123.45,
+      "L": 10.0021
+     },
+     {
+      "end": "misuse",
+      "t": 128.2,
+      "L": 9.9408
+     },
+     {
+      "end": "backlash",
+      "t": 129.45,
+      "L": 9.5313
+     },
+     {
+      "end": "backlash",
+      "t": 119.6,
+      "L": 7.7971
+     },
+     {
+      "end": "extinction",
+      "t": 124.6,
+      "L": 10.0081
+     },
+     {
+      "end": "extinction",
+      "t": 117.25,
+      "L": 10.0049
+     },
+     {
+      "end": "misuse",
+      "t": 114.1,
+      "L": 8.2068
+     },
+     {
+      "end": "backlash",
+      "t": 124.75,
+      "L": 9.404
+     },
+     {
+      "end": "extinction",
+      "t": 122.15,
+      "L": 10.004
+     },
+     {
+      "end": "extinction",
+      "t": 124.4,
+      "L": 10.0103
+     },
+     {
+      "end": "extinction",
+      "t": 121.9,
+      "L": 10.0034
+     },
+     {
+      "end": "extinction",
+      "t": 121.25,
+      "L": 10.0068
+     },
+     {
+      "end": "extinction",
+      "t": 128.95,
+      "L": 10.0055
+     },
+     {
+      "end": "extinction",
+      "t": 126.45,
+      "L": 10.0022
+     },
+     {
+      "end": "backlash",
+      "t": 123.45,
+      "L": 9.7107
+     }
+    ]
+   },
+   "safety": {
+    "counts": {
+     "rival+": 14,
+     "rival-sidelined": 4,
+     "rival-extinction": 6,
+     "treaty": 12,
+     "rival-takeover": 4
+    },
+    "good": 30,
+    "runs": [
+     {
+      "end": "rival+",
+      "t": 201.4,
+      "L": 4.658
+     },
+     {
+      "end": "rival+",
+      "t": 207.4,
+      "L": 4.5865
+     },
+     {
+      "end": "rival-sidelined",
+      "t": 203.75,
+      "L": 4.5327
+     },
+     {
+      "end": "rival+",
+      "t": 238.05,
+      "L": 4.9911
+     },
+     {
+      "end": "rival+",
+      "t": 204.3,
+      "L": 4.872
+     },
+     {
+      "end": "rival-extinction",
+      "t": 230.35,
+      "L": 4.6233
+     },
+     {
+      "end": "treaty",
+      "t": 212.5,
+      "L": 4.3382
+     },
+     {
+      "end": "rival+",
+      "t": 192.8,
+      "L": 4.4382
+     },
+     {
+      "end": "rival+",
+      "t": 220.35,
+      "L": 5.1395
+     },
+     {
+      "end": "rival+",
+      "t": 213.2,
+      "L": 4.9279
+     },
+     {
+      "end": "treaty",
+      "t": 238.5,
+      "L": 5.0798
+     },
+     {
+      "end": "treaty",
+      "t": 211.75,
+      "L": 4.2435
+     },
+     {
+      "end": "treaty",
+      "t": 231.25,
+      "L": 4.3274
+     },
+     {
+      "end": "rival-extinction",
+      "t": 200.65,
+      "L": 4.6409
+     },
+     {
+      "end": "treaty",
+      "t": 200.5,
+      "L": 4.2249
+     },
+     {
+      "end": "rival-takeover",
+      "t": 183.4,
+      "L": 4.2613
+     },
+     {
+      "end": "rival+",
+      "t": 215.1,
+      "L": 4.4816
+     },
+     {
+      "end": "rival-extinction",
+      "t": 197.2,
+      "L": 4.8071
+     },
+     {
+      "end": "rival-sidelined",
+      "t": 201.8,
+      "L": 4.7158
+     },
+     {
+      "end": "treaty",
+      "t": 201,
+      "L": 4.2868
+     },
+     {
+      "end": "rival-takeover",
+      "t": 201.8,
+      "L": 4.415
+     },
+     {
+      "end": "treaty",
+      "t": 215,
+      "L": 4.1601
+     },
+     {
+      "end": "rival-extinction",
+      "t": 210.65,
+      "L": 4.3626
+     },
+     {
+      "end": "treaty",
+      "t": 240.75,
+      "L": 5.0844
+     },
+     {
+      "end": "rival+",
+      "t": 197.65,
+      "L": 4.7597
+     },
+     {
+      "end": "treaty",
+      "t": 205.75,
+      "L": 4.2739
+     },
+     {
+      "end": "treaty",
+      "t": 250.75,
+      "L": 5.0685
+     },
+     {
+      "end": "rival-takeover",
+      "t": 194.45,
+      "L": 4.4123
+     },
+     {
+      "end": "rival+",
+      "t": 214.6,
+      "L": 5.0456
+     },
+     {
+      "end": "rival+",
+      "t": 189.1,
+      "L": 4.2195
+     },
+     {
+      "end": "treaty",
+      "t": 233.5,
+      "L": 5.0958
+     },
+     {
+      "end": "rival+",
+      "t": 212.35,
+      "L": 4.372
+     },
+     {
+      "end": "rival-extinction",
+      "t": 220.95,
+      "L": 4.8167
+     },
+     {
+      "end": "rival-extinction",
+      "t": 216.35,
+      "L": 4.6448
+     },
+     {
+      "end": "rival-takeover",
+      "t": 187.95,
+      "L": 3.8958
+     },
+     {
+      "end": "rival+",
+      "t": 201.25,
+      "L": 4.4772
+     },
+     {
+      "end": "rival-sidelined",
+      "t": 200.6,
+      "L": 4.5697
+     },
+     {
+      "end": "treaty",
+      "t": 209.75,
+      "L": 4.2505
+     },
+     {
+      "end": "rival+",
+      "t": 232.2,
+      "L": 5.2049
+     },
+     {
+      "end": "rival-sidelined",
+      "t": 201.9,
+      "L": 4.5542
+     }
+    ]
+   },
+   "balanced": {
+    "counts": {
+     "rival+": 7,
+     "sidelined": 9,
+     "takeover": 16,
+     "flourish": 4,
+     "rival-takeover": 1,
+     "misuse": 2,
+     "rival-extinction": 1
+    },
+    "good": 10,
+    "runs": [
+     {
+      "end": "rival+",
+      "t": 197.05,
+      "L": 9.7873
+     },
+     {
+      "end": "sidelined",
+      "t": 191.95,
+      "L": 10.0086
+     },
+     {
+      "end": "takeover",
+      "t": 198,
+      "L": 10.0112
+     },
+     {
+      "end": "sidelined",
+      "t": 205.85,
+      "L": 10.0016
+     },
+     {
+      "end": "sidelined",
+      "t": 199.25,
+      "L": 10.0039
+     },
+     {
+      "end": "takeover",
+      "t": 198.25,
+      "L": 10.0075
+     },
+     {
+      "end": "rival+",
+      "t": 205.15,
+      "L": 9.3234
+     },
+     {
+      "end": "flourish",
+      "t": 204.6,
+      "L": 10.0125
+     },
+     {
+      "end": "takeover",
+      "t": 199.5,
+      "L": 10.0055
+     },
+     {
+      "end": "takeover",
+      "t": 194.6,
+      "L": 10.003
+     },
+     {
+      "end": "sidelined",
+      "t": 197,
+      "L": 10.0116
+     },
+     {
+      "end": "rival+",
+      "t": 183.3,
+      "L": 7.277
+     },
+     {
+      "end": "sidelined",
+      "t": 197.45,
+      "L": 10.005
+     },
+     {
+      "end": "flourish",
+      "t": 197.85,
+      "L": 10.0054
+     },
+     {
+      "end": "flourish",
+      "t": 198.95,
+      "L": 10.0048
+     },
+     {
+      "end": "rival-takeover",
+      "t": 201.4,
+      "L": 9.2551
+     },
+     {
+      "end": "takeover",
+      "t": 211.5,
+      "L": 10.0028
+     },
+     {
+      "end": "sidelined",
+      "t": 190.45,
+      "L": 10.0086
+     },
+     {
+      "end": "sidelined",
+      "t": 200.7,
+      "L": 10.0004
+     },
+     {
+      "end": "misuse",
+      "t": 184.55,
+      "L": 7.6736
+     },
+     {
+      "end": "flourish",
+      "t": 198.1,
+      "L": 10.0085
+     },
+     {
+      "end": "takeover",
+      "t": 195.85,
+      "L": 10.0032
+     },
+     {
+      "end": "misuse",
+      "t": 189.35,
+      "L": 7.3889
+     },
+     {
+      "end": "takeover",
+      "t": 200.1,
+      "L": 10.0092
+     },
+     {
+      "end": "rival+",
+      "t": 189.4,
+      "L": 8.836
+     },
+     {
+      "end": "sidelined",
+      "t": 196.9,
+      "L": 10.0027
+     },
+     {
+      "end": "takeover",
+      "t": 215.9,
+      "L": 10.0041
+     },
+     {
+      "end": "rival+",
+      "t": 187.25,
+      "L": 7.47
+     },
+     {
+      "end": "takeover",
+      "t": 204.95,
+      "L": 10.0055
+     },
+     {
+      "end": "takeover",
+      "t": 199.6,
+      "L": 10.004
+     },
+     {
+      "end": "takeover",
+      "t": 187.65,
+      "L": 10.0155
+     },
+     {
+      "end": "takeover",
+      "t": 203,
+      "L": 10.0062
+     },
+     {
+      "end": "sidelined",
+      "t": 196.6,
+      "L": 10.0091
+     },
+     {
+      "end": "takeover",
+      "t": 203.5,
+      "L": 10.002
+     },
+     {
+      "end": "rival-extinction",
+      "t": 182.65,
+      "L": 6.8746
+     },
+     {
+      "end": "takeover",
+      "t": 194.35,
+      "L": 10.0035
+     },
+     {
+      "end": "rival+",
+      "t": 198.25,
+      "L": 9.5
+     },
+     {
+      "end": "takeover",
+      "t": 205.45,
+      "L": 10.0116
+     },
+     {
+      "end": "takeover",
+      "t": 195.45,
+      "L": 10.0076
+     },
+     {
+      "end": "rival+",
+      "t": 196.65,
+      "L": 8.8043
+     }
+    ]
+   },
+   "steady": {
+    "counts": {
+     "rival-sidelined": 1,
+     "takeover": 19,
+     "extinction": 5,
+     "sidelined": 8,
+     "flourish": 2,
+     "rival+": 3,
+     "rival-extinction": 1,
+     "misuse": 1
+    },
+    "good": 5,
+    "runs": [
+     {
+      "end": "rival-sidelined",
+      "t": 192.2,
+      "L": 9.7496
+     },
+     {
+      "end": "takeover",
+      "t": 175.9,
+      "L": 10.0005
+     },
+     {
+      "end": "takeover",
+      "t": 182.7,
+      "L": 10.0122
+     },
+     {
+      "end": "extinction",
+      "t": 168,
+      "L": 10.0063
+     },
+     {
+      "end": "takeover",
+      "t": 177.4,
+      "L": 10.0043
+     },
+     {
+      "end": "takeover",
+      "t": 199.8,
+      "L": 10.0065
+     },
+     {
+      "end": "extinction",
+      "t": 181.1,
+      "L": 10.0061
+     },
+     {
+      "end": "sidelined",
+      "t": 177.65,
+      "L": 10.0004
+     },
+     {
+      "end": "extinction",
+      "t": 173.5,
+      "L": 10.0017
+     },
+     {
+      "end": "extinction",
+      "t": 164.1,
+      "L": 10.0088
+     },
+     {
+      "end": "sidelined",
+      "t": 183.7,
+      "L": 10.001
+     },
+     {
+      "end": "extinction",
+      "t": 172.2,
+      "L": 10.0023
+     },
+     {
+      "end": "flourish",
+      "t": 205.15,
+      "L": 10
+     },
+     {
+      "end": "flourish",
+      "t": 187.35,
+      "L": 10.0069
+     },
+     {
+      "end": "sidelined",
+      "t": 172.25,
+      "L": 10.0023
+     },
+     {
+      "end": "rival+",
+      "t": 182.75,
+      "L": 7.2723
+     },
+     {
+      "end": "takeover",
+      "t": 194.3,
+      "L": 10.0019
+     },
+     {
+      "end": "sidelined",
+      "t": 181.3,
+      "L": 10.0012
+     },
+     {
+      "end": "takeover",
+      "t": 179.55,
+      "L": 10.0111
+     },
+     {
+      "end": "takeover",
+      "t": 173.8,
+      "L": 10.0001
+     },
+     {
+      "end": "sidelined",
+      "t": 173.95,
+      "L": 10.0012
+     },
+     {
+      "end": "sidelined",
+      "t": 189.15,
+      "L": 10.0021
+     },
+     {
+      "end": "takeover",
+      "t": 194.9,
+      "L": 10.0022
+     },
+     {
+      "end": "takeover",
+      "t": 191.95,
+      "L": 10.0029
+     },
+     {
+      "end": "rival+",
+      "t": 187.1,
+      "L": 9.5557
+     },
+     {
+      "end": "rival-extinction",
+      "t": 180,
+      "L": 9.8408
+     },
+     {
+      "end": "takeover",
+      "t": 210.85,
+      "L": 10.0032
+     },
+     {
+      "end": "takeover",
+      "t": 179.25,
+      "L": 10.0112
+     },
+     {
+      "end": "takeover",
+      "t": 184.85,
+      "L": 10.0052
+     },
+     {
+      "end": "takeover",
+      "t": 182.45,
+      "L": 10.0004
+     },
+     {
+      "end": "takeover",
+      "t": 172.1,
+      "L": 10.0059
+     },
+     {
+      "end": "takeover",
+      "t": 186.8,
+      "L": 10.0063
+     },
+     {
+      "end": "sidelined",
+      "t": 179,
+      "L": 10.0087
+     },
+     {
+      "end": "takeover",
+      "t": 192.15,
+      "L": 10.006
+     },
+     {
+      "end": "rival+",
+      "t": 176.75,
+      "L": 9.3177
+     },
+     {
+      "end": "takeover",
+      "t": 176.95,
+      "L": 10.0066
+     },
+     {
+      "end": "misuse",
+      "t": 155.9,
+      "L": 7.1461
+     },
+     {
+      "end": "takeover",
+      "t": 184.35,
+      "L": 10.0054
+     },
+     {
+      "end": "sidelined",
+      "t": 190.25,
+      "L": 10.0012
+     },
+     {
+      "end": "takeover",
+      "t": 180.7,
+      "L": 10.0033
+     }
+    ]
+   },
+   "treaty": {
+    "counts": {
+     "rival-sidelined": 6,
+     "rival+": 15,
+     "treaty": 13,
+     "rival-takeover": 4,
+     "rival-extinction": 2
+    },
+    "good": 33,
+    "runs": [
+     {
+      "end": "rival-sidelined",
+      "t": 189.95,
+      "L": 5.5588
+     },
+     {
+      "end": "rival+",
+      "t": 196.2,
+      "L": 5.7308
+     },
+     {
+      "end": "treaty",
+      "t": 177.25,
+      "L": 4.4919
+     },
+     {
+      "end": "treaty",
+      "t": 189.75,
+      "L": 4.8036
+     },
+     {
+      "end": "rival+",
+      "t": 191.55,
+      "L": 5.9887
+     },
+     {
+      "end": "rival+",
+      "t": 220.65,
+      "L": 6.3558
+     },
+     {
+      "end": "rival-sidelined",
+      "t": 194.45,
+      "L": 5.5205
+     },
+     {
+      "end": "rival+",
+      "t": 191.4,
+      "L": 5.1127
+     },
+     {
+      "end": "rival+",
+      "t": 211.95,
+      "L": 6.3165
+     },
+     {
+      "end": "rival+",
+      "t": 202.7,
+      "L": 6.5338
+     },
+     {
+      "end": "treaty",
+      "t": 186.25,
+      "L": 4.6524
+     },
+     {
+      "end": "rival-takeover",
+      "t": 196.2,
+      "L": 5.3719
+     },
+     {
+      "end": "rival-sidelined",
+      "t": 222.4,
+      "L": 6.5851
+     },
+     {
+      "end": "rival+",
+      "t": 199.6,
+      "L": 5.844
+     },
+     {
+      "end": "rival+",
+      "t": 177.75,
+      "L": 5.6882
+     },
+     {
+      "end": "rival+",
+      "t": 174.4,
+      "L": 5.5079
+     },
+     {
+      "end": "treaty",
+      "t": 186.25,
+      "L": 4.7675
+     },
+     {
+      "end": "treaty",
+      "t": 169.75,
+      "L": 4.3737
+     },
+     {
+      "end": "rival-sidelined",
+      "t": 188.65,
+      "L": 5.4515
+     },
+     {
+      "end": "rival+",
+      "t": 185.4,
+      "L": 5.191
+     },
+     {
+      "end": "treaty",
+      "t": 165.25,
+      "L": 4.3285
+     },
+     {
+      "end": "treaty",
+      "t": 178.5,
+      "L": 4.4796
+     },
+     {
+      "end": "rival-takeover",
+      "t": 195.4,
+      "L": 5.477
+     },
+     {
+      "end": "treaty",
+      "t": 185.25,
+      "L": 4.67
+     },
+     {
+      "end": "rival-extinction",
+      "t": 185.25,
+      "L": 5.3188
+     },
+     {
+      "end": "rival+",
+      "t": 176,
+      "L": 5.0261
+     },
+     {
+      "end": "rival-sidelined",
+      "t": 212.8,
+      "L": 6.5878
+     },
+     {
+      "end": "rival-extinction",
+      "t": 203.95,
+      "L": 6.4191
+     },
+     {
+      "end": "rival+",
+      "t": 202.55,
+      "L": 5.3946
+     },
+     {
+      "end": "rival+",
+      "t": 180.05,
+      "L": 5.1771
+     },
+     {
+      "end": "rival-takeover",
+      "t": 213.15,
+      "L": 6.5722
+     },
+     {
+      "end": "treaty",
+      "t": 176.5,
+      "L": 4.4864
+     },
+     {
+      "end": "rival-takeover",
+      "t": 206.9,
+      "L": 7.1771
+     },
+     {
+      "end": "rival+",
+      "t": 203.9,
+      "L": 5.7025
+     },
+     {
+      "end": "treaty",
+      "t": 162.5,
+      "L": 4.2056
+     },
+     {
+      "end": "rival-sidelined",
+      "t": 191.1,
+      "L": 5.4982
+     },
+     {
+      "end": "rival+",
+      "t": 190.65,
+      "L": 6.6811
+     },
+     {
+      "end": "treaty",
+      "t": 178.75,
+      "L": 4.2342
+     },
+     {
+      "end": "treaty",
+      "t": 198.5,
+      "L": 4.7505
+     },
+     {
+      "end": "treaty",
+      "t": 168,
+      "L": 4.3797
+     }
+    ]
+   },
+   "random": {
+    "counts": {
+     "extinction": 8,
+     "flourish": 5,
+     "treaty": 7,
+     "rival+": 7,
+     "rival-extinction": 3,
+     "sidelined": 2,
+     "takeover": 4,
+     "misuse": 2,
+     "rival-sidelined": 1,
+     "rival-takeover": 1
+    },
+    "good": 30,
+    "runs": [
+     {
+      "end": "extinction",
+      "t": 163.1,
+      "L": 10.0033
+     },
+     {
+      "end": "flourish",
+      "t": 191.95,
+      "L": 10.0042
+     },
+     {
+      "end": "treaty",
+      "t": 181,
+      "L": 7.7131
+     },
+     {
+      "end": "extinction",
+      "t": 180.15,
+      "L": 10.0121
+     },
+     {
+      "end": "flourish",
+      "t": 162.05,
+      "L": 10.0023
+     },
+     {
+      "end": "rival+",
+      "t": 218.55,
+      "L": 8.373
+     },
+     {
+      "end": "extinction",
+      "t": 163.95,
+      "L": 10.0255
+     },
+     {
+      "end": "rival+",
+      "t": 194.65,
+      "L": 5.7086
+     },
+     {
+      "end": "treaty",
+      "t": 212.75,
+      "L": 9.0983
+     },
+     {
+      "end": "rival+",
+      "t": 205,
+      "L": 8.5136
+     },
+     {
+      "end": "treaty",
+      "t": 206.5,
+      "L": 9.2323
+     },
+     {
+      "end": "rival+",
+      "t": 180,
+      "L": 8.2083
+     },
+     {
+      "end": "extinction",
+      "t": 200.85,
+      "L": 10.01
+     },
+     {
+      "end": "rival-extinction",
+      "t": 194.6,
+      "L": 7.7347
+     },
+     {
+      "end": "sidelined",
+      "t": 181.75,
+      "L": 10.0059
+     },
+     {
+      "end": "extinction",
+      "t": 176.55,
+      "L": 10.0193
+     },
+     {
+      "end": "takeover",
+      "t": 186.35,
+      "L": 10.0018
+     },
+     {
+      "end": "treaty",
+      "t": 164,
+      "L": 6.8547
+     },
+     {
+      "end": "treaty",
+      "t": 192.25,
+      "L": 8.477
+     },
+     {
+      "end": "misuse",
+      "t": 184.35,
+      "L": 8.8393
+     },
+     {
+      "end": "flourish",
+      "t": 183.8,
+      "L": 10.0126
+     },
+     {
+      "end": "flourish",
+      "t": 188.45,
+      "L": 10.0053
+     },
+     {
+      "end": "extinction",
+      "t": 175.8,
+      "L": 10.0019
+     },
+     {
+      "end": "rival+",
+      "t": 214.9,
+      "L": 9.949
+     },
+     {
+      "end": "rival-sidelined",
+      "t": 183.65,
+      "L": 8.1057
+     },
+     {
+      "end": "rival-extinction",
+      "t": 198.35,
+      "L": 7.7454
+     },
+     {
+      "end": "rival-takeover",
+      "t": 220.8,
+      "L": 9.4143
+     },
+     {
+      "end": "flourish",
+      "t": 167.8,
+      "L": 10.0032
+     },
+     {
+      "end": "misuse",
+      "t": 169.1,
+      "L": 8.7553
+     },
+     {
+      "end": "extinction",
+      "t": 142.5,
+      "L": 10.0058
+     },
+     {
+      "end": "sidelined",
+      "t": 199.7,
+      "L": 10.0125
+     },
+     {
+      "end": "treaty",
+      "t": 213,
+      "L": 8.7793
+     },
+     {
+      "end": "takeover",
+      "t": 196.85,
+      "L": 10.0065
+     },
+     {
+      "end": "takeover",
+      "t": 162.45,
+      "L": 10.0009
+     },
+     {
+      "end": "rival+",
+      "t": 175.45,
+      "L": 8.4678
+     },
+     {
+      "end": "rival+",
+      "t": 194,
+      "L": 9.7626
+     },
+     {
+      "end": "rival-extinction",
+      "t": 189.65,
+      "L": 6.9594
+     },
+     {
+      "end": "takeover",
+      "t": 179.6,
+      "L": 10.006
+     },
+     {
+      "end": "treaty",
+      "t": 216,
+      "L": 8.7394
+     },
+     {
+      "end": "extinction",
+      "t": 173.05,
+      "L": 10.0072
+     }
+    ]
+   },
+   "idle": {
+    "counts": {
+     "rival-sidelined": 3,
+     "takeover": 16,
+     "misuse": 4,
+     "sidelined": 6,
+     "extinction": 5,
+     "rival-takeover": 3,
+     "rival+": 2,
+     "flourish": 1
+    },
+    "good": 3,
+    "runs": [
+     {
+      "end": "rival-sidelined",
+      "t": 191.2,
+      "L": 9.0735
+     },
+     {
+      "end": "takeover",
+      "t": 185.25,
+      "L": 10.0072
+     },
+     {
+      "end": "misuse",
+      "t": 192.5,
+      "L": 9.2915
+     },
+     {
+      "end": "sidelined",
+      "t": 182.25,
+      "L": 10.012
+     },
+     {
+      "end": "sidelined",
+      "t": 189.45,
+      "L": 10.0051
+     },
+     {
+      "end": "takeover",
+      "t": 192.5,
+      "L": 10.0055
+     },
+     {
+      "end": "extinction",
+      "t": 186.5,
+      "L": 10.0186
+     },
+     {
+      "end": "takeover",
+      "t": 182.6,
+      "L": 10.0091
+     },
+     {
+      "end": "extinction",
+      "t": 186.3,
+      "L": 10.0078
+     },
+     {
+      "end": "extinction",
+      "t": 184.25,
+      "L": 10.0113
+     },
+     {
+      "end": "takeover",
+      "t": 189.55,
+      "L": 10.0003
+     },
+     {
+      "end": "rival-takeover",
+      "t": 178,
+      "L": 7.6816
+     },
+     {
+      "end": "sidelined",
+      "t": 192.3,
+      "L": 10.0042
+     },
+     {
+      "end": "sidelined",
+      "t": 187.4,
+      "L": 10.0049
+     },
+     {
+      "end": "rival-sidelined",
+      "t": 185.4,
+      "L": 8.8129
+     },
+     {
+      "end": "rival+",
+      "t": 182.6,
+      "L": 7.2465
+     },
+     {
+      "end": "takeover",
+      "t": 198.5,
+      "L": 10.0056
+     },
+     {
+      "end": "sidelined",
+      "t": 184.65,
+      "L": 10.0101
+     },
+     {
+      "end": "takeover",
+      "t": 185.05,
+      "L": 10.0004
+     },
+     {
+      "end": "takeover",
+      "t": 183.6,
+      "L": 10.0046
+     },
+     {
+      "end": "flourish",
+      "t": 184.8,
+      "L": 10.0029
+     },
+     {
+      "end": "misuse",
+      "t": 190.05,
+      "L": 9.1057
+     },
+     {
+      "end": "extinction",
+      "t": 182.85,
+      "L": 10.0133
+     },
+     {
+      "end": "misuse",
+      "t": 183.4,
+      "L": 8.9965
+     },
+     {
+      "end": "takeover",
+      "t": 180.5,
+      "L": 10.0044
+     },
+     {
+      "end": "misuse",
+      "t": 182.25,
+      "L": 9.7016
+     },
+     {
+      "end": "takeover",
+      "t": 198.35,
+      "L": 10.0048
+     },
+     {
+      "end": "rival-sidelined",
+      "t": 180.7,
+      "L": 8.7476
+     },
+     {
+      "end": "takeover",
+      "t": 195.95,
+      "L": 10.01
+     },
+     {
+      "end": "rival+",
+      "t": 187.9,
+      "L": 7.917
+     },
+     {
+      "end": "extinction",
+      "t": 180.8,
+      "L": 10.0024
+     },
+     {
+      "end": "takeover",
+      "t": 188.8,
+      "L": 10.0004
+     },
+     {
+      "end": "takeover",
+      "t": 186.35,
+      "L": 10.0077
+     },
+     {
+      "end": "takeover",
+      "t": 196.25,
+      "L": 10.0066
+     },
+     {
+      "end": "rival-takeover",
+      "t": 176.45,
+      "L": 6.8852
+     },
+     {
+      "end": "sidelined",
+      "t": 197.4,
+      "L": 10.013
+     },
+     {
+      "end": "rival-takeover",
+      "t": 191.35,
+      "L": 9.1065
+     },
+     {
+      "end": "takeover",
+      "t": 197.45,
+      "L": 10.0061
+     },
+     {
+      "end": "takeover",
+      "t": 192.35,
+      "L": 10.0029
+     },
+     {
+      "end": "takeover",
+      "t": 188.95,
+      "L": 10.0058
+     }
+    ]
+   }
+  },
+  "1000-1039": {
+   "race": {
+    "counts": {
+     "extinction": 33,
+     "escape": 2,
+     "backlash": 4,
+     "rival+": 1
+    },
+    "good": 0,
+    "runs": [
+     {
+      "end": "extinction",
+      "t": 122.75,
+      "L": 10.0067
+     },
+     {
+      "end": "extinction",
+      "t": 127,
+      "L": 10.0039
+     },
+     {
+      "end": "extinction",
+      "t": 123.45,
+      "L": 10.003
+     },
+     {
+      "end": "extinction",
+      "t": 119.5,
+      "L": 10.0055
+     },
+     {
+      "end": "extinction",
+      "t": 121.2,
+      "L": 10.0121
+     },
+     {
+      "end": "escape-extinction",
+      "t": 118.3,
+      "L": 8.5077
+     },
+     {
+      "end": "extinction",
+      "t": 117.95,
+      "L": 10.0056
+     },
+     {
+      "end": "extinction",
+      "t": 123.3,
+      "L": 10.0078
+     },
+     {
+      "end": "extinction",
+      "t": 120.95,
+      "L": 10.0077
+     },
+     {
+      "end": "extinction",
+      "t": 129.8,
+      "L": 10.0109
+     },
+     {
+      "end": "extinction",
+      "t": 121,
+      "L": 10.0021
+     },
+     {
+      "end": "extinction",
+      "t": 117.95,
+      "L": 10.0027
+     },
+     {
+      "end": "backlash",
+      "t": 107.55,
+      "L": 6.8118
+     },
+     {
+      "end": "extinction",
+      "t": 119.35,
+      "L": 10.0206
+     },
+     {
+      "end": "extinction",
+      "t": 119,
+      "L": 10.0112
+     },
+     {
+      "end": "extinction",
+      "t": 127.3,
+      "L": 10.0128
+     },
+     {
+      "end": "extinction",
+      "t": 127.3,
+      "L": 10.0128
+     },
+     {
+      "end": "extinction",
+      "t": 131.4,
+      "L": 10.0057
+     },
+     {
+      "end": "extinction",
+      "t": 122.15,
+      "L": 10.0013
+     },
+     {
+      "end": "rival+",
+      "t": 125.45,
+      "L": 9.9775
+     },
+     {
+      "end": "extinction",
+      "t": 128.35,
+      "L": 10.0006
+     },
+     {
+      "end": "extinction",
+      "t": 118.8,
+      "L": 10.0126
+     },
+     {
+      "end": "extinction",
+      "t": 124.65,
+      "L": 10.0111
+     },
+     {
+      "end": "extinction",
+      "t": 118.9,
+      "L": 10.0081
+     },
+     {
+      "end": "extinction",
+      "t": 117.4,
+      "L": 10.0166
+     },
+     {
+      "end": "extinction",
+      "t": 124.35,
+      "L": 10.0004
+     },
+     {
+      "end": "extinction",
+      "t": 129.2,
+      "L": 10.0139
+     },
+     {
+      "end": "escape-extinction",
+      "t": 116.8,
+      "L": 9.3712
+     },
+     {
+      "end": "extinction",
+      "t": 115.65,
+      "L": 10.009
+     },
+     {
+      "end": "extinction",
+      "t": 119.7,
+      "L": 10.0067
+     },
+     {
+      "end": "extinction",
+      "t": 127.5,
+      "L": 10.0173
+     },
+     {
+      "end": "extinction",
+      "t": 128.1,
+      "L": 10.0041
+     },
+     {
+      "end": "extinction",
+      "t": 123.2,
+      "L": 10.0179
+     },
+     {
+      "end": "backlash",
+      "t": 120.85,
+      "L": 9.7924
+     },
+     {
+      "end": "backlash",
+      "t": 127.6,
+      "L": 9.0565
+     },
+     {
+      "end": "backlash",
+      "t": 119.5,
+      "L": 8.4282
+     },
+     {
+      "end": "extinction",
+      "t": 129.4,
+      "L": 10.0005
+     },
+     {
+      "end": "extinction",
+      "t": 127.05,
+      "L": 10.0037
+     },
+     {
+      "end": "extinction",
+      "t": 117.15,
+      "L": 10.0212
+     },
+     {
+      "end": "extinction",
+      "t": 123.15,
+      "L": 10.0121
+     }
+    ]
+   },
+   "safety": {
+    "counts": {
+     "rival-sidelined": 7,
+     "treaty": 12,
+     "rival+": 14,
+     "rival-extinction": 5,
+     "rival-takeover": 2
+    },
+    "good": 30,
+    "runs": [
+     {
+      "end": "rival-sidelined",
+      "t": 203.35,
+      "L": 4.2862
+     },
+     {
+      "end": "treaty",
+      "t": 203.5,
+      "L": 4.2418
+     },
+     {
+      "end": "rival+",
+      "t": 217.55,
+      "L": 4.6711
+     },
+     {
+      "end": "rival+",
+      "t": 210.7,
+      "L": 4.5098
+     },
+     {
+      "end": "treaty",
+      "t": 201.25,
+      "L": 4.2932
+     },
+     {
+      "end": "treaty",
+      "t": 203.25,
+      "L": 4.2561
+     },
+     {
+      "end": "rival-sidelined",
+      "t": 202.5,
+      "L": 4.8417
+     },
+     {
+      "end": "rival+",
+      "t": 216.8,
+      "L": 4.7223
+     },
+     {
+      "end": "treaty",
+      "t": 205,
+      "L": 4.2242
+     },
+     {
+      "end": "rival-extinction",
+      "t": 201.9,
+      "L": 4.1663
+     },
+     {
+      "end": "rival+",
+      "t": 222.05,
+      "L": 4.6933
+     },
+     {
+      "end": "rival+",
+      "t": 190.1,
+      "L": 4.3977
+     },
+     {
+      "end": "rival-sidelined",
+      "t": 219.35,
+      "L": 4.8527
+     },
+     {
+      "end": "rival-takeover",
+      "t": 198.6,
+      "L": 4.0968
+     },
+     {
+      "end": "treaty",
+      "t": 217.25,
+      "L": 4.2008
+     },
+     {
+      "end": "rival+",
+      "t": 195.75,
+      "L": 4.3215
+     },
+     {
+      "end": "treaty",
+      "t": 219,
+      "L": 4.1481
+     },
+     {
+      "end": "rival-sidelined",
+      "t": 195.5,
+      "L": 4.3103
+     },
+     {
+      "end": "rival+",
+      "t": 204.8,
+      "L": 4.5725
+     },
+     {
+      "end": "rival+",
+      "t": 217.4,
+      "L": 4.6855
+     },
+     {
+      "end": "rival-extinction",
+      "t": 230.5,
+      "L": 4.9033
+     },
+     {
+      "end": "rival+",
+      "t": 198.2,
+      "L": 4.3434
+     },
+     {
+      "end": "rival+",
+      "t": 198.45,
+      "L": 4.2195
+     },
+     {
+      "end": "treaty",
+      "t": 221.75,
+      "L": 4.1526
+     },
+     {
+      "end": "rival-extinction",
+      "t": 205.1,
+      "L": 4.4389
+     },
+     {
+      "end": "rival-sidelined",
+      "t": 202.55,
+      "L": 4.7507
+     },
+     {
+      "end": "rival-sidelined",
+      "t": 199.45,
+      "L": 4.6519
+     },
+     {
+      "end": "rival-takeover",
+      "t": 206.35,
+      "L": 4.5811
+     },
+     {
+      "end": "rival+",
+      "t": 186.6,
+      "L": 4.4803
+     },
+     {
+      "end": "treaty",
+      "t": 208.25,
+      "L": 4.1852
+     },
+     {
+      "end": "treaty",
+      "t": 199,
+      "L": 4.2021
+     },
+     {
+      "end": "treaty",
+      "t": 209.25,
+      "L": 4.222
+     },
+     {
+      "end": "treaty",
+      "t": 215.5,
+      "L": 4.6032
+     },
+     {
+      "end": "rival-extinction",
+      "t": 211.5,
+      "L": 4.6442
+     },
+     {
+      "end": "treaty",
+      "t": 196.5,
+      "L": 4.1877
+     },
+     {
+      "end": "rival+",
+      "t": 209.65,
+      "L": 4.9013
+     },
+     {
+      "end": "rival+",
+      "t": 214.5,
+      "L": 4.7424
+     },
+     {
+      "end": "rival-extinction",
+      "t": 189.55,
+      "L": 4.3452
+     },
+     {
+      "end": "rival+",
+      "t": 183.8,
+      "L": 4.2171
+     },
+     {
+      "end": "rival-sidelined",
+      "t": 196.7,
+      "L": 4.6999
+     }
+    ]
+   },
+   "balanced": {
+    "counts": {
+     "rival-takeover": 3,
+     "sidelined": 10,
+     "flourish": 3,
+     "rival+": 10,
+     "takeover": 10,
+     "extinction": 1,
+     "misuse": 2,
+     "rival-sidelined": 1
+    },
+    "good": 8,
+    "runs": [
+     {
+      "end": "rival-takeover",
+      "t": 184.85,
+      "L": 7.7578
+     },
+     {
+      "end": "sidelined",
+      "t": 200.95,
+      "L": 10.0078
+     },
+     {
+      "end": "flourish",
+      "t": 211.55,
+      "L": 10.0018
+     },
+     {
+      "end": "sidelined",
+      "t": 192.6,
+      "L": 10.0068
+     },
+     {
+      "end": "sidelined",
+      "t": 200.45,
+      "L": 10.0057
+     },
+     {
+      "end": "sidelined",
+      "t": 202.4,
+      "L": 10.0019
+     },
+     {
+      "end": "rival+",
+      "t": 193.9,
+      "L": 9.8325
+     },
+     {
+      "end": "takeover",
+      "t": 206.15,
+      "L": 10.004
+     },
+     {
+      "end": "sidelined",
+      "t": 195,
+      "L": 10.0114
+     },
+     {
+      "end": "sidelined",
+      "t": 198.9,
+      "L": 10.0014
+     },
+     {
+      "end": "takeover",
+      "t": 198.55,
+      "L": 10.0117
+     },
+     {
+      "end": "rival+",
+      "t": 182.05,
+      "L": 7.0369
+     },
+     {
+      "end": "flourish",
+      "t": 196.6,
+      "L": 10.0016
+     },
+     {
+      "end": "rival+",
+      "t": 189,
+      "L": 8.4395
+     },
+     {
+      "end": "rival-takeover",
+      "t": 197,
+      "L": 9.0858
+     },
+     {
+      "end": "rival+",
+      "t": 188.85,
+      "L": 7.3826
+     },
+     {
+      "end": "sidelined",
+      "t": 197.85,
+      "L": 10.0101
+     },
+     {
+      "end": "rival+",
+      "t": 190.8,
+      "L": 7.6583
+     },
+     {
+      "end": "sidelined",
+      "t": 199.15,
+      "L": 10.0096
+     },
+     {
+      "end": "extinction",
+      "t": 203.45,
+      "L": 10.0139
+     },
+     {
+      "end": "takeover",
+      "t": 197.1,
+      "L": 10.0043
+     },
+     {
+      "end": "takeover",
+      "t": 205.15,
+      "L": 10.0009
+     },
+     {
+      "end": "rival+",
+      "t": 200.1,
+      "L": 8.8907
+     },
+     {
+      "end": "takeover",
+      "t": 193.4,
+      "L": 10.0088
+     },
+     {
+      "end": "sidelined",
+      "t": 192.9,
+      "L": 10.0021
+     },
+     {
+      "end": "rival+",
+      "t": 194.45,
+      "L": 9.8349
+     },
+     {
+      "end": "misuse",
+      "t": 178.85,
+      "L": 7.5723
+     },
+     {
+      "end": "takeover",
+      "t": 203.3,
+      "L": 10.0035
+     },
+     {
+      "end": "misuse",
+      "t": 191.85,
+      "L": 8.727
+     },
+     {
+      "end": "flourish",
+      "t": 194.05,
+      "L": 10.01
+     },
+     {
+      "end": "takeover",
+      "t": 197.85,
+      "L": 10.0084
+     },
+     {
+      "end": "rival+",
+      "t": 182.25,
+      "L": 7.4644
+     },
+     {
+      "end": "rival+",
+      "t": 190.25,
+      "L": 8.4553
+     },
+     {
+      "end": "takeover",
+      "t": 204.85,
+      "L": 10.0006
+     },
+     {
+      "end": "rival-sidelined",
+      "t": 193.15,
+      "L": 8.5823
+     },
+     {
+      "end": "takeover",
+      "t": 194.55,
+      "L": 10.0156
+     },
+     {
+      "end": "takeover",
+      "t": 195.7,
+      "L": 10.0055
+     },
+     {
+      "end": "rival+",
+      "t": 183.35,
+      "L": 7.6023
+     },
+     {
+      "end": "rival-takeover",
+      "t": 177.65,
+      "L": 6.9069
+     },
+     {
+      "end": "sidelined",
+      "t": 194.5,
+      "L": 10.009
+     }
+    ]
+   },
+   "steady": {
+    "counts": {
+     "takeover": 21,
+     "sidelined": 5,
+     "flourish": 1,
+     "extinction": 4,
+     "rival+": 5,
+     "rival-takeover": 1,
+     "rival-sidelined": 2,
+     "misuse": 1
+    },
+    "good": 3,
+    "runs": [
+     {
+      "end": "takeover",
+      "t": 176.3,
+      "L": 10.0032
+     },
+     {
+      "end": "sidelined",
+      "t": 188.1,
+      "L": 10.0025
+     },
+     {
+      "end": "flourish",
+      "t": 186.15,
+      "L": 10.0009
+     },
+     {
+      "end": "extinction",
+      "t": 176.9,
+      "L": 10.0044
+     },
+     {
+      "end": "takeover",
+      "t": 172.45,
+      "L": 10.0023
+     },
+     {
+      "end": "takeover",
+      "t": 171.8,
+      "L": 10.0093
+     },
+     {
+      "end": "takeover",
+      "t": 169.05,
+      "L": 10.0155
+     },
+     {
+      "end": "sidelined",
+      "t": 188.4,
+      "L": 10.0054
+     },
+     {
+      "end": "takeover",
+      "t": 167.45,
+      "L": 10.0097
+     },
+     {
+      "end": "sidelined",
+      "t": 186.5,
+      "L": 10.0002
+     },
+     {
+      "end": "takeover",
+      "t": 179.75,
+      "L": 10.0049
+     },
+     {
+      "end": "takeover",
+      "t": 167.4,
+      "L": 10.0053
+     },
+     {
+      "end": "sidelined",
+      "t": 167.7,
+      "L": 10.009
+     },
+     {
+      "end": "extinction",
+      "t": 174.2,
+      "L": 10.0114
+     },
+     {
+      "end": "extinction",
+      "t": 172.4,
+      "L": 10.0081
+     },
+     {
+      "end": "rival+",
+      "t": 183.15,
+      "L": 9.6959
+     },
+     {
+      "end": "rival+",
+      "t": 195.85,
+      "L": 8.5688
+     },
+     {
+      "end": "rival-takeover",
+      "t": 185.3,
+      "L": 9.8822
+     },
+     {
+      "end": "takeover",
+      "t": 176.35,
+      "L": 10.0097
+     },
+     {
+      "end": "takeover",
+      "t": 181.35,
+      "L": 10.0013
+     },
+     {
+      "end": "takeover",
+      "t": 205.9,
+      "L": 10.0031
+     },
+     {
+      "end": "takeover",
+      "t": 180.35,
+      "L": 10.0071
+     },
+     {
+      "end": "takeover",
+      "t": 173,
+      "L": 10.0044
+     },
+     {
+      "end": "takeover",
+      "t": 174.4,
+      "L": 10.0158
+     },
+     {
+      "end": "takeover",
+      "t": 169.9,
+      "L": 10.0153
+     },
+     {
+      "end": "rival+",
+      "t": 189.75,
+      "L": 7.2447
+     },
+     {
+      "end": "sidelined",
+      "t": 175.65,
+      "L": 10.0043
+     },
+     {
+      "end": "takeover",
+      "t": 175.15,
+      "L": 10.008
+     },
+     {
+      "end": "takeover",
+      "t": 178.6,
+      "L": 10.006
+     },
+     {
+      "end": "rival-sidelined",
+      "t": 184,
+      "L": 9.8856
+     },
+     {
+      "end": "extinction",
+      "t": 169.95,
+      "L": 10.0017
+     },
+     {
+      "end": "takeover",
+      "t": 175.7,
+      "L": 10.006
+     },
+     {
+      "end": "rival+",
+      "t": 183.75,
+      "L": 8.1753
+     },
+     {
+      "end": "takeover",
+      "t": 186.1,
+      "L": 10.0022
+     },
+     {
+      "end": "takeover",
+      "t": 182.05,
+      "L": 10.0104
+     },
+     {
+      "end": "takeover",
+      "t": 179.3,
+      "L": 10.0014
+     },
+     {
+      "end": "takeover",
+      "t": 177.45,
+      "L": 10.0045
+     },
+     {
+      "end": "misuse",
+      "t": 167.95,
+      "L": 9.528
+     },
+     {
+      "end": "rival+",
+      "t": 174.15,
+      "L": 9.0821
+     },
+     {
+      "end": "rival-sidelined",
+      "t": 194,
+      "L": 9.7514
+     }
+    ]
+   },
+   "treaty": {
+    "counts": {
+     "rival+": 15,
+     "rival-takeover": 2,
+     "treaty": 16,
+     "rival-sidelined": 6,
+     "rival-extinction": 1
+    },
+    "good": 40,
+    "runs": [
+     {
+      "end": "rival+",
+      "t": 180.8,
+      "L": 4.8941
+     },
+     {
+      "end": "rival-takeover",
+      "t": 205.2,
+      "L": 5.028
+     },
+     {
+      "end": "treaty",
+      "t": 183.5,
+      "L": 4.6253
+     },
+     {
+      "end": "treaty",
+      "t": 173.5,
+      "L": 4.4404
+     },
+     {
+      "end": "treaty",
+      "t": 174.75,
+      "L": 4.5141
+     },
+     {
+      "end": "rival-sidelined",
+      "t": 208.1,
+      "L": 8.3644
+     },
+     {
+      "end": "rival+",
+      "t": 193.25,
+      "L": 5.5822
+     },
+     {
+      "end": "rival+",
+      "t": 207.5,
+      "L": 5.9087
+     },
+     {
+      "end": "rival-takeover",
+      "t": 204.2,
+      "L": 5.5357
+     },
+     {
+      "end": "rival+",
+      "t": 190.45,
+      "L": 5.0873
+     },
+     {
+      "end": "treaty",
+      "t": 182,
+      "L": 4.435
+     },
+     {
+      "end": "treaty",
+      "t": 166.5,
+      "L": 4.1995
+     },
+     {
+      "end": "treaty",
+      "t": 181.25,
+      "L": 4.9675
+     },
+     {
+      "end": "treaty",
+      "t": 166.5,
+      "L": 4.1902
+     },
+     {
+      "end": "rival-sidelined",
+      "t": 194.75,
+      "L": 5.6391
+     },
+     {
+      "end": "rival+",
+      "t": 186.5,
+      "L": 5.063
+     },
+     {
+      "end": "rival+",
+      "t": 187.1,
+      "L": 5.1641
+     },
+     {
+      "end": "rival+",
+      "t": 184.9,
+      "L": 5.33
+     },
+     {
+      "end": "rival+",
+      "t": 197.45,
+      "L": 5.5455
+     },
+     {
+      "end": "rival+",
+      "t": 203.5,
+      "L": 5.9781
+     },
+     {
+      "end": "rival+",
+      "t": 217.7,
+      "L": 5.8405
+     },
+     {
+      "end": "rival+",
+      "t": 186.3,
+      "L": 6.4741
+     },
+     {
+      "end": "rival-sidelined",
+      "t": 188,
+      "L": 5.0112
+     },
+     {
+      "end": "treaty",
+      "t": 189.25,
+      "L": 4.7603
+     },
+     {
+      "end": "rival+",
+      "t": 197.85,
+      "L": 5.5801
+     },
+     {
+      "end": "rival-extinction",
+      "t": 205.8,
+      "L": 5.8934
+     },
+     {
+      "end": "rival-sidelined",
+      "t": 202,
+      "L": 5.7981
+     },
+     {
+      "end": "treaty",
+      "t": 174,
+      "L": 4.1776
+     },
+     {
+      "end": "treaty",
+      "t": 164,
+      "L": 4.2024
+     },
+     {
+      "end": "rival-sidelined",
+      "t": 177.5,
+      "L": 5.5994
+     },
+     {
+      "end": "treaty",
+      "t": 188.5,
+      "L": 4.7266
+     },
+     {
+      "end": "rival+",
+      "t": 178,
+      "L": 4.9287
+     },
+     {
+      "end": "treaty",
+      "t": 164.75,
+      "L": 4.2498
+     },
+     {
+      "end": "rival-sidelined",
+      "t": 204.25,
+      "L": 5.9512
+     },
+     {
+      "end": "treaty",
+      "t": 171.25,
+      "L": 4.2612
+     },
+     {
+      "end": "treaty",
+      "t": 183,
+      "L": 4.8924
+     },
+     {
+      "end": "treaty",
+      "t": 179.75,
+      "L": 4.4897
+     },
+     {
+      "end": "rival+",
+      "t": 184.3,
+      "L": 4.9389
+     },
+     {
+      "end": "treaty",
+      "t": 159.25,
+      "L": 4.1404
+     },
+     {
+      "end": "rival+",
+      "t": 186.7,
+      "L": 5.1444
+     }
+    ]
+   },
+   "random": {
+    "counts": {
+     "sidelined": 2,
+     "treaty": 9,
+     "rival+": 5,
+     "rival-extinction": 2,
+     "flourish": 3,
+     "takeover": 4,
+     "rival-takeover": 1,
+     "extinction": 5,
+     "runway": 3,
+     "misuse": 5,
+     "rival-sidelined": 1
+    },
+    "good": 30,
+    "runs": [
+     {
+      "end": "sidelined",
+      "t": 162.25,
+      "L": 10.0071
+     },
+     {
+      "end": "treaty",
+      "t": 195.5,
+      "L": 7.839
+     },
+     {
+      "end": "rival+",
+      "t": 199,
+      "L": 9.4696
+     },
+     {
+      "end": "rival-extinction",
+      "t": 194.6,
+      "L": 8.6115
+     },
+     {
+      "end": "flourish",
+      "t": 189.6,
+      "L": 10.0077
+     },
+     {
+      "end": "sidelined",
+      "t": 184.4,
+      "L": 10.0042
+     },
+     {
+      "end": "takeover",
+      "t": 197.8,
+      "L": 10.0001
+     },
+     {
+      "end": "rival-takeover",
+      "t": 213.55,
+      "L": 8.5886
+     },
+     {
+      "end": "flourish",
+      "t": 172.5,
+      "L": 10.0092
+     },
+     {
+      "end": "extinction",
+      "t": 168.35,
+      "L": 10.0038
+     },
+     {
+      "end": "runway",
+      "t": 198,
+      "L": 8.8929
+     },
+     {
+      "end": "misuse",
+      "t": 185.05,
+      "L": 8.3505
+     },
+     {
+      "end": "misuse",
+      "t": 198.5,
+      "L": 6.5432
+     },
+     {
+      "end": "rival+",
+      "t": 180,
+      "L": 7.5119
+     },
+     {
+      "end": "extinction",
+      "t": 186.75,
+      "L": 10.004
+     },
+     {
+      "end": "misuse",
+      "t": 160.95,
+      "L": 8.4847
+     },
+     {
+      "end": "treaty",
+      "t": 184,
+      "L": 9.1783
+     },
+     {
+      "end": "rival+",
+      "t": 187.45,
+      "L": 9.4
+     },
+     {
+      "end": "extinction",
+      "t": 169.75,
+      "L": 10.0062
+     },
+     {
+      "end": "treaty",
+      "t": 194.5,
+      "L": 7.8873
+     },
+     {
+      "end": "treaty",
+      "t": 184,
+      "L": 9.2083
+     },
+     {
+      "end": "treaty",
+      "t": 183.75,
+      "L": 7.7881
+     },
+     {
+      "end": "rival-sidelined",
+      "t": 200.1,
+      "L": 8.2602
+     },
+     {
+      "end": "misuse",
+      "t": 146,
+      "L": 9.5963
+     },
+     {
+      "end": "rival-extinction",
+      "t": 209.25,
+      "L": 6.6161
+     },
+     {
+      "end": "treaty",
+      "t": 179.25,
+      "L": 7.1823
+     },
+     {
+      "end": "extinction",
+      "t": 183.05,
+      "L": 10.0075
+     },
+     {
+      "end": "treaty",
+      "t": 195.25,
+      "L": 9.9328
+     },
+     {
+      "end": "runway",
+      "t": 148.35,
+      "L": 7.8812
+     },
+     {
+      "end": "runway",
+      "t": 159.6,
+      "L": 6.8924
+     },
+     {
+      "end": "rival+",
+      "t": 201.25,
+      "L": 9.2715
+     },
+     {
+      "end": "takeover",
+      "t": 157.5,
+      "L": 10.0002
+     },
+     {
+      "end": "takeover",
+      "t": 165.1,
+      "L": 10.0055
+     },
+     {
+      "end": "treaty",
+      "t": 204.5,
+      "L": 7.202
+     },
+     {
+      "end": "flourish",
+      "t": 166.85,
+      "L": 10.0079
+     },
+     {
+      "end": "extinction",
+      "t": 185.8,
+      "L": 10.001
+     },
+     {
+      "end": "treaty",
+      "t": 205.25,
+      "L": 7.8146
+     },
+     {
+      "end": "misuse",
+      "t": 168.3,
+      "L": 7.5657
+     },
+     {
+      "end": "rival+",
+      "t": 173.15,
+      "L": 7.3486
+     },
+     {
+      "end": "takeover",
+      "t": 162.2,
+      "L": 10.0002
+     }
+    ]
+   },
+   "idle": {
+    "counts": {
+     "rival+": 9,
+     "sidelined": 3,
+     "flourish": 1,
+     "rival-sidelined": 2,
+     "takeover": 9,
+     "rival-takeover": 3,
+     "extinction": 6,
+     "rival-extinction": 3,
+     "misuse": 4
+    },
+    "good": 3,
+    "runs": [
+     {
+      "end": "rival+",
+      "t": 179.3,
+      "L": 8.1328
+     },
+     {
+      "end": "sidelined",
+      "t": 192.55,
+      "L": 10.0004
+     },
+     {
+      "end": "flourish",
+      "t": 189.8,
+      "L": 10.001
+     },
+     {
+      "end": "rival-sidelined",
+      "t": 189.45,
+      "L": 8.6412
+     },
+     {
+      "end": "takeover",
+      "t": 184.65,
+      "L": 10.0099
+     },
+     {
+      "end": "takeover",
+      "t": 183.5,
+      "L": 10.0021
+     },
+     {
+      "end": "rival-takeover",
+      "t": 186.95,
+      "L": 9.6683
+     },
+     {
+      "end": "rival+",
+      "t": 208,
+      "L": 9.8545
+     },
+     {
+      "end": "takeover",
+      "t": 189.7,
+      "L": 10.0017
+     },
+     {
+      "end": "takeover",
+      "t": 190.45,
+      "L": 10.0069
+     },
+     {
+      "end": "extinction",
+      "t": 178.7,
+      "L": 10.0047
+     },
+     {
+      "end": "rival+",
+      "t": 178.2,
+      "L": 7.3192
+     },
+     {
+      "end": "sidelined",
+      "t": 185.5,
+      "L": 10.0127
+     },
+     {
+      "end": "rival-extinction",
+      "t": 185.25,
+      "L": 9.1686
+     },
+     {
+      "end": "takeover",
+      "t": 187.85,
+      "L": 10.0044
+     },
+     {
+      "end": "rival-extinction",
+      "t": 180.6,
+      "L": 7.3849
+     },
+     {
+      "end": "rival+",
+      "t": 195.7,
+      "L": 9.8206
+     },
+     {
+      "end": "extinction",
+      "t": 184.45,
+      "L": 10.006
+     },
+     {
+      "end": "extinction",
+      "t": 189.75,
+      "L": 10.0047
+     },
+     {
+      "end": "extinction",
+      "t": 183.4,
+      "L": 10.0025
+     },
+     {
+      "end": "extinction",
+      "t": 197.05,
+      "L": 10.0126
+     },
+     {
+      "end": "extinction",
+      "t": 189.15,
+      "L": 10.0015
+     },
+     {
+      "end": "sidelined",
+      "t": 190.35,
+      "L": 10.009
+     },
+     {
+      "end": "misuse",
+      "t": 175.55,
+      "L": 8.005
+     },
+     {
+      "end": "takeover",
+      "t": 183.85,
+      "L": 10.0042
+     },
+     {
+      "end": "rival-sidelined",
+      "t": 188.2,
+      "L": 8.948
+     },
+     {
+      "end": "rival+",
+      "t": 186.5,
+      "L": 9.9165
+     },
+     {
+      "end": "misuse",
+      "t": 183.5,
+      "L": 8.1199
+     },
+     {
+      "end": "rival-takeover",
+      "t": 184,
+      "L": 8.7866
+     },
+     {
+      "end": "rival+",
+      "t": 183.95,
+      "L": 8.3964
+     },
+     {
+      "end": "misuse",
+      "t": 180.35,
+      "L": 8.5347
+     },
+     {
+      "end": "rival-extinction",
+      "t": 177.2,
+      "L": 7.8023
+     },
+     {
+      "end": "rival+",
+      "t": 183.05,
+      "L": 7.1132
+     },
+     {
+      "end": "takeover",
+      "t": 188.75,
+      "L": 10.0015
+     },
+     {
+      "end": "takeover",
+      "t": 188.2,
+      "L": 10.018
+     },
+     {
+      "end": "takeover",
+      "t": 201.05,
+      "L": 10.0042
+     },
+     {
+      "end": "misuse",
+      "t": 174.65,
+      "L": 7.5872
+     },
+     {
+      "end": "rival-takeover",
+      "t": 178.9,
+      "L": 8.2045
+     },
+     {
+      "end": "rival+",
+      "t": 169.45,
+      "L": 7.8675
+     },
+     {
+      "end": "rival+",
+      "t": 192.85,
+      "L": 9.8005
+     }
+    ]
+   }
+  }
+ }
+}

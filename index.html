@@ -1438,7 +1438,7 @@ body.fin-on #chrome, body.fin-on #wrap, body.fin-on #ticker, body.fin-on #dock, 
   #deplcmp .opt .o2, ul.tb-req li small, .buy small, #hirec, #compc, #dcc, .to-pill, .to-row .to-n, .to-v small, .sev-lab span, .sev-cue .num,
   .ctl .tb small, #cutrow .tb small, .tb span em.num, .why-stats div, #tbody p.sub, #multd p.sub, #legend span, .tile .k, .tile .d, .rv .nm small, .pj .tag, .ownd,
   .land-kicker, .lf-head span, #termpop dt, #eb-k, #lostcard .lc-k span, .lc-col h4, #lostban .ls-k, #lostban .ls-k span,
-  .lf-key span, .note .kick span, .dec .kick span, #tick-toggle .lbl, #tick-count, .ew-lab span, .whatif b, .parallel b, .fin-k, .fin-k span, .fin-fk, .fin-sep span, .es-k { font-size:12px !important; }
+  .lf-key span, .note .kick span, .dec .kick span, #tick-toggle .lbl, #tick-count, .ew-lab span, .whatif b, .parallel b, .fin-k, .fin-k span, .fin-fk, .fin-sep span, .es-k, .panel-h h2, .mode { font-size:12px !important; }
   .kick, .panel h2, .panel h2 .fold-title, .tick-head h2, #status .st .sk, .tile .k, .lc-col h4, #termpop dt, .to-pill, .land-kicker, .lf-head span, #tick-toggle .lbl, #eratrack .estep .en { letter-spacing:.06em !important; }
 }
 
@@ -1500,6 +1500,114 @@ body.fin-on #chrome, body.fin-on #wrap, body.fin-on #ticker, body.fin-on #dock, 
 .pj.gate-flash { animation:gateFlash 1.6s ease-out 1; }
 @keyframes gateFlash { 0%, 60% { box-shadow:inset 0 0 0 2px #8fa3b8, 0 0 0 3px rgba(143,163,184,.25); } 100% { box-shadow:inset 0 0 0 1px #46566a; } }
 @media (prefers-reduced-motion: reduce) { .pj.gate-flash { animation:none; } }
+
+/* ================= v19: know what you can touch ================= */
+/* info controls: every panel heading and readout can explain itself */
+.info { flex:none; position:relative; width:24px; height:24px; padding:0; margin:0 -4px 0 0; border:0; background:none; border-radius:50%; cursor:help; display:inline-flex; align-items:center; justify-content:center; color:#aab6c2; font:inherit; text-transform:none; letter-spacing:0; }
+.info::before { content:"i"; box-sizing:border-box; width:17px; height:17px; border:1px solid #445261; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font:italic 600 11px/1 Georgia, "Times New Roman", serif; color:#b4bfca; transition:border-color .15s, color .15s, background .15s; }
+.info:hover::before, .info.on::before { border-color:#7d8d9d; color:var(--ink); background:#1a232c; }
+.info:focus-visible { outline:2px solid var(--cap); outline-offset:0; }
+.info[hidden] { display:none !important; }
+.panel h2 > .info, .panel-h h2 > .info { margin-left:auto; }
+.panel h2 > .fold + .info, .panel h2 > .cnt + .mode + .info { margin-left:2px; }
+.panel h2 > .cash-chip + .info { margin-left:6px; }
+#progcash { margin-left:auto; }
+@media (pointer:coarse) { .info { width:44px; height:44px; margin:-6px -12px -6px -6px; } .panel h2 > .fold + .info { margin:0 -12px 0 -4px; } }
+/* act versus watch */
+.mode { flex:none; display:inline-flex; align-items:center; height:17px; padding:0 6px; border-radius:99px; font-size:10.5px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; line-height:1; }
+.mode.act { color:#a9c6ff; border:1px solid #34507a; background:#121d2c; }
+.mode.watch { color:#9aa5b0; border:1px solid #2a333d; background:transparent; font-weight:500; }
+.panel h2 .fold .mode { margin-left:2px; }
+.panel.act { border-color:#243246; box-shadow:inset 3px 0 0 #4a72b0; }
+.panel.watch h2, .panel.soft h2 { color:var(--dim); }
+.panel-h { padding:0 4px; }
+.panel-h h2 { margin:0 0 -4px; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); font-weight:600; display:flex; align-items:center; gap:8px; min-height:24px; }
+/* your levers */
+.lv-lead { margin:-2px 0 4px; font-size:13px; line-height:1.4; color:#c3ccd5; }
+.lv-group { padding:10px 0 8px; border-top:1px solid var(--line); }
+#p-levers > .lv-group:first-of-type { border-top:0; }
+#p-levers .lv-lead + .lv-group { border-top:0; padding-top:6px; }
+.lv-h { margin:0 0 4px; display:flex; align-items:center; gap:8px; min-height:24px; font-size:12px; font-weight:600; letter-spacing:.04em; color:#c9d2db; }
+.lv-h > .info { margin-left:auto; }
+@media (pointer:coarse) { .lv-h { min-height:44px; margin-bottom:2px; } .lv-h > .info { margin-top:0; margin-bottom:0; } }
+.lv-group .res { padding:2px 0 4px; border-top:0; }
+#cutrow-k { display:none; margin-top:8px; gap:6px; }
+#cutrow-k.show { display:flex; }
+#cutrow-k .tb { height:auto; min-height:36px; flex:1; flex-direction:column; align-items:flex-start; gap:1px; padding:6px 10px; text-align:left; }
+#cutrow-k .tb small { display:block; font-size:11px; color:var(--mute); font-weight:400; }
+.lv-hold { align-items:center; }
+.lv-hold #hold:not([style*="none"]) { flex:1; }
+#lv-treaty #treaty-box { margin-top:0; }
+#lv-treaty[hidden] { display:none !important; }
+.align-head { display:flex; align-items:center; gap:6px; }
+.align-head .disclosure { flex:1 1 auto; width:auto; }
+/* levers carry an accent edge, wherever they sit */
+.lever, #p-levers .buy, #p-levers .ctl .tb, #p-levers .seg button { box-shadow:inset 2px 0 0 #4a72b0; }
+#p-levers .buy:disabled, #p-levers .ctl .tb:disabled, .lever:disabled { box-shadow:inset 2px 0 0 #2c3a4c; }
+#p-levers .seg button.on { box-shadow:inset 2px 0 0 #6f97d6; }
+/* decision cards: your call */
+.dec { border-color:#7a5a2c; background:linear-gradient(180deg, rgba(224,168,90,.11) 0%, rgba(224,168,90,.05) 100%), #0e1216; }
+.dec .kick .yc { color:#f0c27e; font-weight:650; letter-spacing:.1em; }
+.dec .kick .due { color:#e8c088; }
+.dec .kick { flex-wrap:wrap; row-gap:2px; }
+.dec .kick .due { white-space:normal; min-width:0; }
+.dec p { color:#cdd5dc; }
+.dec .opt { background:#141a20; }
+/* plain-language terms */
+.inl[data-term] { border-bottom:1px dotted #8f9caa; cursor:help; color:inherit; background:none; padding:3px 0; font:inherit; }
+.inl[data-term]:focus-visible { outline:2px solid var(--cap); outline-offset:1px; border-radius:2px; }
+#eratrack .estep[data-term] { cursor:help; }
+#eratrack .estep[data-term] .en { text-decoration:underline dotted #8f9caa; text-underline-offset:3px; }
+#termpop .openq { margin:8px 0 0; padding-top:7px; border-top:1px solid var(--line); color:#c3ccd5; }
+#termpop .openq b { display:block; color:var(--dim); font-size:11px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; margin-bottom:2px; }
+#termpop .tx { margin:6px 0 0; color:var(--mute); }
+.to-lead { margin:0 0 8px; font-size:13px; line-height:24px; color:#c3ccd5; }
+#landing .land-terms { margin:-10px 0 26px; max-width:38em; }
+#landing .lt-k { font-size:12.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--dim); margin-bottom:8px; }
+#landing .lt-row { display:flex; flex-wrap:wrap; gap:8px; }
+#landing .lt { height:34px; padding:0 12px; border:1px solid #2c3845; border-radius:99px; background:#0f141a; color:#d7dee6; font:inherit; font-size:13.5px; cursor:help; }
+#landing .lt:hover { border-color:#56677a; background:#151c24; }
+#landing .lt:focus-visible { outline:2px solid var(--cap); outline-offset:2px; }
+#landing .lt-note { margin:8px 0 0; font-size:13px; color:var(--dim); line-height:1.45; }
+/* first-visit tour: an in-flow callout placed right above what it describes, so it never covers it */
+#tour { margin:0 0 2px; padding:13px 15px 11px; border:1px solid #3a5470; border-radius:12px; background:linear-gradient(180deg,#1a2836 0%,#131c26 100%); }
+#wrap > #tour { grid-column:1 / -1; }
+#tour[hidden] { display:none !important; }
+#tour:focus { outline:none; }
+#tour .kick { color:#9eb4c8; margin:0 0 6px; letter-spacing:.1em; }
+#tour p { margin:0; font-size:14.5px; line-height:1.45; color:#e8eef4; }
+#tour p b { color:#c5d8ff; font-weight:650; }
+#tour .foot { margin-top:10px; display:flex; gap:12px; align-items:center; }
+#tour #tour-skip { background:none; border:0; color:#b4bfca; cursor:pointer; padding:4px 0; font-size:13px; text-decoration:underline; text-decoration-color:#4a5662; text-underline-offset:3px; }
+.tour-t { outline:2px solid #6f97d6 !important; outline-offset:3px; border-radius:12px; }
+#status .tour-t { outline-offset:-2px; border-radius:8px; }
+@media (prefers-reduced-motion: no-preference) { .tour-t { transition:outline-color .2s; } }
+@media (pointer:coarse) { #tour .tb, #tour #tour-skip, #landing .lt { min-height:44px; } #tour #tour-skip { display:inline-flex; align-items:center; padding:0 10px; } }
+@media (max-width:760px) {
+  #p-levers #hire, #p-levers #comp, #p-levers #dc { display:none; }
+  .panel.act { box-shadow:inset 3px 0 0 #4a72b0; }
+  .mode { font-size:12px; height:19px; }
+  .lv-h, .lv-lead, #landing .lt-k, #landing .lt-note, .panel-h h2, #cutrow-k .tb small { font-size:12.5px !important; }
+  .panel-h h2 { font-size:12px !important; letter-spacing:.06em !important; }
+  #landing .land-terms { margin:-6px 0 22px; }
+}
+.lv-dock { display:none; margin:2px 0 4px; }
+@media (max-width:760px) { .lv-dock { display:block; font-size:12.5px; } }
+@media (max-width:760px) and (max-height:620px) and (orientation:portrait) { .lv-dock { display:none !important; } }
+@media (orientation:landscape) and (max-height:500px) and (max-width:760px) { .lv-dock { display:none !important; } }
+@media (max-width:760px) and (max-height:620px) and (orientation:portrait) { #p-levers .res .buy, #p-levers #hire, #p-levers #comp, #p-levers #dc { display:inline-block; } }
+@media (orientation:landscape) and (max-height:500px) and (max-width:760px) { #p-levers .res .buy, #p-levers #hire, #p-levers #comp, #p-levers #dc { display:inline-block; } }
+
+/* v19 fix: touch targets and small text on touch screens.
+   The AGI and ASI steps of the era track are dotted links now, so on touch screens the track is 44px tall and those two steps at least 44px wide
+   (the other steps shrink a little; no overflow at 320). The RSI line is a <p>, so its inline link gets the inline-link allowance (20px).
+   The "Open question" label in an explainer is 12px on phones and touch screens. */
+@media (pointer:coarse) {
+  #eratrack .estep { min-height:44px; }
+  #eratrack .estep[data-term] { min-width:44px; }
+}
+p#rsi { margin-bottom:0; }
+@media (max-width:760px), (pointer:coarse) { #termpop .openq b { font-size:12px; } }
 </style>
 </head>
 <body data-tab="lab">
@@ -1541,47 +1649,78 @@ body.fin-on #chrome, body.fin-on #wrap, body.fin-on #ticker, body.fin-on #dock, 
 <div id="wrap" role="main">
   <div id="lostcard" hidden role="region" aria-label="Control lost"></div>
   <div id="brief" hidden></div>
+  <div id="tour" hidden role="dialog" aria-modal="false" aria-labelledby="tour-st" aria-describedby="tour-tx" tabindex="-1"><div class="kick" id="tour-st">Tour · 1 of 4</div><p id="tour-tx"></p><div class="foot"><button type="button" class="tb ok" id="tour-next">Next</button><button type="button" class="lnk" id="tour-skip">Skip tour</button></div></div>
   <div id="coachcard" hidden><div class="kick" id="coachcard-st">Tutorial</div><p id="coachcard-tx"></p><div class="foot"><button type="button" class="tb ok" id="coachcard-ok">Got it</button><button type="button" class="lnk" id="coachcard-skip">Skip tutorial</button></div></div>
   <div class="col" id="left">
-    <div class="panel" id="p-lab" data-sec="lab">
-      <h2 id="labname">Your lab</h2>
-      <div id="labflags"></div>
-      <div id="money" class="num">$3.0M</div>
-      <div class="sub" id="net"></div>
-      <div id="runway"></div>
-      <div class="res">
-        <div class="row"><div><div class="sub">Researchers</div><div class="v num" id="R">4</div></div>
-        <button class="buy" id="hire"><span>Hire</span><small class="num" id="hirec"></small></button></div>
+    <div class="panel act" id="p-levers" data-sec="lab" role="region" aria-labelledby="lv-title">
+      <h2><span id="lv-title">Your levers</span><span class="mode act" aria-hidden="true">Act</span><button type="button" class="info" data-term="levers" aria-label="About your levers"></button></h2>
+      <p class="lv-lead">Everything you can change. The rest of the screen shows what happens.</p>
+      <div class="lv-group" id="lv-staff">
+        <h3 class="lv-h"><span>Staff</span><button type="button" class="info" data-term="researchers" aria-label="About researchers"></button></h3>
+        <div class="res">
+          <div class="row"><div><div class="sub">Researchers</div><div class="v num" id="R">4</div></div>
+          <button class="buy" id="hire"><span>Hire</span><small class="num" id="hirec"></small></button></div>
+        </div>
+        <p class="sub lv-dock">Hire and add compute from the bar at the bottom of the screen.</p>
+        <div class="ctl" id="cutrow">
+          <button type="button" class="tb" data-act="layoff">Let staff go<small>Cut a hiring round to lower burn</small></button>
+        </div>
       </div>
-      <div class="res">
-        <div class="row"><div><div class="sub">Compute</div><div class="v num" id="K">4</div></div>
-        <button class="buy" id="comp"><span>Add compute</span><small class="num" id="compc"></small></button></div>
-        <div class="sub" id="kwarn"></div>
+      <div class="lv-group" id="lv-compute">
+        <h3 class="lv-h"><span>Compute</span><button type="button" class="info" data-term="compute" aria-label="About compute"></button></h3>
+        <div class="res">
+          <div class="row"><div><div class="sub">Owned</div><div class="v num" id="K">4</div></div>
+          <button class="buy" id="comp"><span>Add compute</span><small class="num" id="compc"></small></button></div>
+          <div class="sub" id="kwarn"></div>
+        </div>
+        <div class="ctl" id="cutrow-k">
+          <button type="button" class="tb" data-act="release">Release compute<small>Sell some clusters back, at a discount</small></button>
+        </div>
       </div>
-      <div class="ctl" id="cutrow">
-        <button type="button" class="tb" data-act="layoff">Let staff go<small>Cut a hiring round to lower burn</small></button>
-        <button type="button" class="tb" data-act="release">Release compute<small>Sell some clusters back, at a discount</small></button>
-      </div>
-      <div class="res" id="power" style="display:none">
-        <div class="row"><div style="min-width:0"><div class="sub">Power</div><div class="num" id="pw"></div></div>
+      <div class="lv-group" id="power" style="display:none">
+        <h3 class="lv-h"><span>Power</span><button type="button" class="info" data-term="power" aria-label="About power and datacenters"></button></h3>
+        <div class="row"><div style="min-width:0"><div class="sub">Powered compute</div><div class="num" id="pw"></div></div>
         <button class="buy" id="dc"><span>Build datacenter</span><small class="num" id="dcc"></small></button></div>
         <div class="bar" id="pwbar"><b></b><i></i></div>
         <div class="sub" id="dcsites" style="margin-top:5px"></div>
         <div class="sub" id="pwnote" style="margin-top:5px"></div>
       </div>
+      <div class="lv-group" id="p-split">
+        <h3 class="lv-h"><span>Research split</span><button type="button" class="info" data-term="split" aria-label="About the research split"></button></h3>
+        <input type="range" id="alloc" min="0" max="100" step="5" value="70" aria-label="Capability share">
+        <div class="alloc-l"><span style="color:var(--cap)">Capability <b class="num" id="ac">70%</b></span><span style="color:var(--safe)"><b class="num" id="as">30%</b> Safety</span></div>
+        <div class="sub" id="rates" style="margin-top:6px"></div>
+        <div id="wallnote" class="warnline"></div>
+        <p id="rsi" class="warnline" style="display:none"></p>
+        <div class="ctl lv-hold"><button class="tb" id="hold" style="display:none" title="Stop all capability work, including AI-driven research">Hold scaling</button><button type="button" class="info" id="hold-i" data-term="hold" aria-label="About Hold" hidden></button></div>
+      </div>
+      <div id="p-deploy">
+        <div class="lv-group" id="deploy-sec" hidden>
+          <h3 class="lv-h"><span>Deployment</span><button type="button" class="info" data-term="deployment" aria-label="About deployment"></button></h3>
+          <div class="seg" id="deploy"><button data-d="0">Cautious</button><button data-d="1" class="on">Standard</button><button data-d="2">Aggressive</button></div>
+          <div id="deplcmp"></div>
+          <div class="sub" id="deplnote" style="margin-top:6px"></div>
+        </div>
+        <div class="lv-group" id="lv-policy">
+          <h3 class="lv-h"><span>Policy</span><button type="button" class="info" data-term="policy" aria-label="About policy"></button></h3>
+          <div class="sub" id="polnote"></div><div class="ctl"><button class="tb" id="advocate" style="display:none">Back binding rules</button><button class="tb" id="lobby" style="display:none">Lobby against rules</button></div>
+        </div>
+        <div class="lv-group" id="lv-treaty" hidden>
+          <h3 class="lv-h"><span>Treaty</span><button type="button" class="info" data-term="treaty" aria-label="About the treaty"></button></h3>
+          <div id="treaty-box"></div>
+        </div>
+      </div>
     </div>
-    <div class="panel" id="p-split" data-sec="lab">
-      <h2>Research split</h2>
-      <input type="range" id="alloc" min="0" max="100" step="5" value="70" aria-label="Capability share">
-      <div class="alloc-l"><span style="color:var(--cap)">Capability <b class="num" id="ac">70%</b></span><span style="color:var(--safe)"><b class="num" id="as">30%</b> Safety</span></div>
-      <div class="sub" id="rates" style="margin-top:6px"></div>
-      <div id="wallnote" class="warnline"></div>
-      <div id="rsi" class="warnline" style="display:none"></div>
-      <div class="ctl"><button class="tb" id="hold" style="display:none" title="Stop all capability work, including AI-driven research">Hold scaling</button></div>
+    <div class="panel watch" id="p-lab" data-sec="lab">
+      <h2><span id="labname">Your lab</span><span class="mode watch" aria-hidden="true">Watch</span><button type="button" class="info" data-term="lab" aria-label="About this readout"></button></h2>
+      <div id="labflags"></div>
+      <div id="money" class="num">$3.0M</div>
+      <div class="sub" id="net"></div>
+      <div id="runway"></div>
       <div id="overhang" class="hintchip warn" style="display:none"></div>
       <div id="worldhint" class="hintchip" style="display:none"></div>
       <div id="p-align" style="display:none">
-        <button type="button" class="disclosure" id="align-toggle" aria-expanded="true"><span class="fold-title">Alignment in detail</span><span class="fold-cue" aria-hidden="true"><span class="fold-word"></span><i class="chev"></i></span></button>
+        <div class="align-head"><button type="button" class="disclosure" id="align-toggle" aria-expanded="true"><span class="fold-title">Alignment in detail</span><span class="fold-cue" aria-hidden="true"><span class="fold-word"></span><i class="chev"></i></span></button><button type="button" class="info" data-term="aligndetail" aria-label="About alignment in detail"></button></div>
         <div class="facet-peek" id="align-peek" aria-hidden="true">
           <div class="pk"><span>Spec</span><div class="bar"><b id="pk-specb"></b></div></div>
           <div class="pk"><span>Rob</span><div class="bar"><b id="pk-robb"></b></div></div>
@@ -1596,38 +1735,29 @@ body.fin-on #chrome, body.fin-on #wrap, body.fin-on #ticker, body.fin-on #dock, 
       </div>
       <div class="mults" id="mults"></div>
     </div>
-    <div class="panel" id="p-takeoff" data-sec="lab" style="display:none">
-      <h2>Takeoff <span class="pulse" id="tpulse" aria-hidden="true"></span></h2>
+    <div class="panel watch" id="p-takeoff" data-sec="lab" style="display:none">
+      <h2>Takeoff <span class="pulse" id="tpulse" aria-hidden="true"></span><span class="mode watch" aria-hidden="true">Watch</span><button type="button" class="info" data-term="takeoff" aria-label="About the takeoff panel"></button></h2>
       <div id="tbody"></div>
-    </div>
-    <div class="panel" id="p-deploy" data-sec="lab">
-      <div id="deploy-sec" hidden>
-      <h2>Deployment</h2>
-      <div class="seg" id="deploy"><button data-d="0">Cautious</button><button data-d="1" class="on">Standard</button><button data-d="2">Aggressive</button></div>
-      <div id="deplcmp"></div>
-      <div class="sub" id="deplnote" style="margin-top:6px"></div>
-      </div>
-      <div id="treaty-box"></div>
-      <h2 style="margin-top:14px">Policy</h2><div class="sub" id="polnote"></div><div class="ctl"><button class="tb" id="advocate" style="display:none">Back binding rules</button><button class="tb" id="lobby" style="display:none">Lobby against rules</button></div>
     </div>
   </div>
   <div id="side2">
   <div class="col" id="center">
-    <div class="panel" id="p-chart" data-sec="world">
-      <h2>Capability, alignment, and control</h2>
+    <div class="panel watch" id="p-chart" data-sec="world">
+      <h2>Capability, alignment, and control<span class="mode watch" aria-hidden="true">Watch</span><button type="button" class="info" data-term="chart" aria-label="About the chart"></button></h2>
       <div id="chartbox"><canvas id="chart"></canvas></div>
       <div id="legend"><span><i style="background:var(--cap)"></i>Capability</span><span><i style="background:var(--safe)"></i>Alignment</span><span><i style="background:var(--ctrl)"></i>Control</span><span><i class="band"></i>Test uncertainty</span><span><i class="lim"></i>Limit</span><span><i class="zone"></i>Over the limit</span><span><i style="background:var(--riv);opacity:.6"></i>Rivals</span><span><i class="dmd"></i>Your decisions</span></div>
       <div id="chartcap"></div>
     </div>
-    <div class="panel soft" id="p-news" data-sec="world" data-fold="news"><h2><button class="fold" type="button" data-fold="news" aria-expanded="true"><span class="fold-title">News</span><span class="fold-cue" aria-hidden="true"><span class="fold-word"></span><i class="chev"></i></span></button></h2><ul id="feed" tabindex="0" aria-label="News history"></ul></div>
+    <div class="panel soft" id="p-news" data-sec="world" data-fold="news"><h2><button class="fold" type="button" data-fold="news" aria-expanded="true"><span class="fold-title">News</span><span class="mode watch" aria-hidden="true">Watch</span><span class="fold-cue" aria-hidden="true"><span class="fold-word"></span><i class="chev"></i></span></button><button type="button" class="info" data-term="news" aria-label="About the news"></button></h2><ul id="feed" tabindex="0" aria-label="News history"></ul></div>
+    <div class="panel-h" id="tiles-h" data-sec="world"><h2>Impact<span class="mode watch" aria-hidden="true">Watch</span><button type="button" class="info" data-term="tiles" aria-label="About the impact readouts"></button></h2></div>
     <div class="tiles" id="tiles" data-sec="world"></div>
-    <div class="panel soft" id="p-rivals" data-sec="world" data-fold="rivals"><h2><button class="fold" type="button" data-fold="rivals" aria-expanded="true"><span class="fold-title">The race</span><span class="fold-cue" aria-hidden="true"><span class="fold-word"></span><i class="chev"></i></span></button></h2><div id="rvl"></div><div id="rvfoot"></div></div>
-    <div class="panel soft" id="p-labor" data-sec="world" data-fold="labor"><h2><button class="fold" type="button" data-fold="labor" aria-expanded="true"><span class="fold-title">Work automated <span class="num" id="jtot" style="color:var(--ink);letter-spacing:0"></span></span><span class="fold-cue" aria-hidden="true"><span class="fold-word"></span><i class="chev"></i></span></button></h2><div class="sub" id="jnote"></div><div id="sectors"></div></div>
-    <div class="panel soft" id="p-agents" data-sec="world" data-fold="agents" style="display:none"><h2><button class="fold" type="button" data-fold="agents" aria-expanded="true"><span class="fold-title">Agents at work</span><span class="fold-cue" aria-hidden="true"><span class="fold-word"></span><i class="chev"></i></span></button></h2><ul id="alog"></ul></div>
+    <div class="panel soft" id="p-rivals" data-sec="world" data-fold="rivals"><h2><button class="fold" type="button" data-fold="rivals" aria-expanded="true"><span class="fold-title">The race</span><span class="mode watch" aria-hidden="true">Watch</span><span class="fold-cue" aria-hidden="true"><span class="fold-word"></span><i class="chev"></i></span></button><button type="button" class="info" data-term="rivals" aria-label="About the race"></button></h2><div id="rvl"></div><div id="rvfoot"></div></div>
+    <div class="panel soft" id="p-labor" data-sec="world" data-fold="labor"><h2><button class="fold" type="button" data-fold="labor" aria-expanded="true"><span class="fold-title">Work automated <span class="num" id="jtot" style="color:var(--ink);letter-spacing:0"></span></span><span class="mode watch" aria-hidden="true">Watch</span><span class="fold-cue" aria-hidden="true"><span class="fold-word"></span><i class="chev"></i></span></button><button type="button" class="info" data-term="labor" aria-label="About work automated"></button></h2><div class="sub" id="jnote"></div><div id="sectors"></div></div>
+    <div class="panel soft" id="p-agents" data-sec="world" data-fold="agents" style="display:none"><h2><button class="fold" type="button" data-fold="agents" aria-expanded="true"><span class="fold-title">Agents at work</span><span class="mode watch" aria-hidden="true">Watch</span><span class="fold-cue" aria-hidden="true"><span class="fold-word"></span><i class="chev"></i></span></button><button type="button" class="info" data-term="agents" aria-label="About agents at work"></button></h2><ul id="alog"></ul></div>
   </div>
   <div class="col" id="right">
-    <div class="panel" id="p-inbox" data-sec="inbox"><h2>Inbox <span class="cnt" id="icnt" style="display:none"></span></h2><div id="inbox"></div><div id="inbox-notes"></div></div>
-    <div class="panel" id="p-prog" data-sec="prog"><h2>Programs <span class="cash-chip num" id="progcash"></span></h2><div id="projects"></div><div id="owned"></div></div>
+    <div class="panel act" id="p-inbox" data-sec="inbox"><h2>Inbox <span class="cnt" id="icnt" style="display:none"></span><span class="mode act" aria-hidden="true">Act</span><button type="button" class="info" data-term="inbox" aria-label="About the inbox"></button></h2><div id="inbox"></div><div id="inbox-notes"></div></div>
+    <div class="panel act" id="p-prog" data-sec="prog"><h2>Programs <span class="mode act" aria-hidden="true">Act</span><span class="cash-chip num" id="progcash"></span><button type="button" class="info" data-term="programs" aria-label="About programs"></button></h2><div id="projects"></div><div id="owned"></div></div>
   </div>
   </div>
 </div>
@@ -1659,6 +1789,7 @@ body.fin-on #chrome, body.fin-on #wrap, body.fin-on #ticker, body.fin-on #dock, 
       <div class="lf-key"><span><i class="k-cap"></i>Capability</span><span><i class="k-safe"></i>Alignment, as tested</span><span><i class="k-ctrl"></i>Control</span><span><i class="k-riv"></i>Leading rival</span></div>
       <figcaption>Self-improvement began in Mar 2027. Control was lost in Jun 2028, with measured alignment within a point of capability. The run ended in Sep 2028 with humanity sidelined: the true gap missed the test by 0.23, a near miss.</figcaption>
     </figure>
+    <div class="land-terms" id="land-terms" role="group" aria-labelledby="lt-k"><div class="lt-k" id="lt-k">Terms you'll hear</div><div class="lt-row"><button type="button" class="lt" data-term="agi">AGI</button><button type="button" class="lt" data-term="asi">ASI</button><button type="button" class="lt" data-term="rsi">RSI</button><button type="button" class="lt" data-term="xrisk">X-risk</button><button type="button" class="lt" data-term="lossctl">Loss of control</button></div><p class="lt-note">Each opens a plain definition and the open questions on both sides.</p></div>
     <div id="land-share" hidden></div>
     <div class="docs" id="land-docs"></div>
     <div class="land-actions">
