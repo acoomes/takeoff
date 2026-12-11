@@ -192,7 +192,8 @@ function newGame(seed, mods) {
     treaty: null, treatyTries: 0, summitAt: null,
     lowPub: 0, highJ: 0, broke: 0, nextEvent: 4, eventCd: {}, event: null, seenCards: {},
     hist: [], news: [], newsSeq: 0, ended: null, agentLog: [],
-    stats: { thefts: 0, incidents: 0, allocSum: 0, allocN: 0, gapAtAGI: null, peakGap: 0, minPub: 58, maxJ: 0, decisions: [], gapAtTakeoff: null, ignoredWarnings: 0, aiYear: null, holdMonths: 0, eraYears: {}, agentIncidents: 0, controls: [], lostAt: null, trueGapAtLoss: null },
+    siting: 'rural', local: 0, pol: {}, polFocus: null,
+    stats: { thefts: 0, incidents: 0, allocSum: 0, allocN: 0, gapAtAGI: null, peakGap: 0, minPub: 58, maxJ: 0, decisions: [], gapAtTakeoff: null, ignoredWarnings: 0, aiYear: null, holdMonths: 0, eraYears: {}, agentIncidents: 0, controls: [], lostAt: null, trueGapAtLoss: null, ints: [] },
     lastInt: 0, ticks: 0
   };
   // hidden: how far measured alignment is from the truth (in standard deviations); rival pace varies by run
@@ -447,9 +448,9 @@ function safeMult(s) {
 }
 function effK(s) { return s.cap == null ? s.K : Math.min(s.K, s.cap); }   // compute needs power
 function dcBatch(s) { return Math.max(4, (s.cap || s.K) * 0.4); }
-function dcMonths(s) { return { gas: 3, nuclear: 9, abroad: 4 }[s.energy] || 6; }
-function dcCost(s) { return dcBatch(s) * computePrice(s) * 1.6 * ({ gas: 0.9, nuclear: 1.25, abroad: 0.65 }[s.energy] || 1); }
-function buildDC(s) { var c = dcCost(s); if (s.ended || s.cap == null || s.money < c || s.dcQ.length >= 2) return false; s.money -= c; s.dcQ.push({ at: s.t + dcMonths(s), amt: dcBatch(s) }); return true; }
+function dcMonths(s) { return Math.max(2, Math.round(({ gas: 3, nuclear: 9, abroad: 4 }[s.energy] || 6) * siteOf(s).mo)); }
+function dcCost(s) { return dcBatch(s) * computePrice(s) * 1.6 * ({ gas: 0.9, nuclear: 1.25, abroad: 0.65 }[s.energy] || 1) * siteOf(s).c * (enacted(s, 'gridstd') ? 1.06 : 1); }
+function buildDC(s) { var c = dcCost(s); if (s.ended || s.cap == null || s.money < c || s.dcQ.length >= 2 || moratorium(s)) return false; s.money -= c; s.dcQ.push({ at: s.t + dcMonths(s), amt: dcBatch(s), site: s.siting || 'rural' }); s.local = clamp((s.local || 0) + siteFriction(s), 0, 100); return true; }
 function pendingCap(s) { return s.dcQ.reduce(function (a, d) { return a + d.amt; }, 0); }
 function dcCount(s) {
   if (s.cap == null) return { owned: 0, building: (s.dcQ && s.dcQ.length) || 0 };
@@ -497,6 +498,7 @@ function rates(s) {
   var neg = s.money < 0 ? 0.5 : 1;
   var capRP = (h * Math.pow(a, 0.75) * 0.85 + ai * aAI) * k * capMult(s) * neg;   // piling everyone onto capability has diminishing returns
   var safeRP = (h * (1 - a) + ai * (1 - aAI) * trust(s)) * Math.pow(effK(s), 0.25) * safeMult(s) * neg;
+  if (enacted(s, 'cap') && !s.treaty) capRP *= 0.9;   // v21: a domestic training cap binds you too
   var dL = capRP / (CB * Math.pow(CX, s.L));
   var dS = safeRP / (SB * Math.pow(CX, s.S));
   return { dL: dL, dS: dS, capRP: capRP, safeRP: safeRP };
@@ -534,6 +536,7 @@ function incidentRisk(s) {
   if (has(s, 'autoresearch')) r += 0.05;
   if (has(s, 'evals')) r *= 0.75; if (has(s, 'control')) r *= 0.6;
   r *= 1 - s.Reg * 0.004;
+  if (enacted(s, 'preevals')) r *= 0.85; if (enacted(s, 'disclose')) r *= 0.92;
   return Math.min(0.45, r);
 }
 function pubTarget(s) {
@@ -545,6 +548,8 @@ function pubTarget(s) {
   t -= s.J * 0.95 * (s.transitionOn ? 0.5 : 1) * (isState(s) ? 0.6 : 1);
   t -= (s.flags.lobby || 0) * 4;
   t -= Math.max(0, frontier(s) - 6) * 1.5;         // unease about powerful systems
+  t -= Math.max(0, (s.local || 0) - 30) * 0.08;      // v21: neighbors of your sites
+  if (enacted(s, 'disclose')) t += 2;
   return t;
 }
 function regTarget(s) {
@@ -553,6 +558,8 @@ function regTarget(s) {
   t -= (s.flags.lobby || 0) * 12;
   t += (s.flags.adv || 0) * 6;
   if (s.flags.nationalized) t += 10;
+  t += Math.max(0, (s.local || 0) - 30) * 0.1;      // v21: local fights over sites pull in rule-makers
+  if (enacted(s, 'computerep')) t += 2;
   return clamp(t, 0, 100);
 }
 
@@ -588,18 +595,143 @@ function hire(s) { var c = hireCost(s); if (s.ended || s.money < c) return false
 function addCompute(s) { var c = computeCost(s); if (s.ended || s.money < c) return false; s.money -= c; s.K += computeBatch(s); return true; }
 function lobby(s) { // lobby against regulation; one-shot cooldowns
   var c = 0.5 * E(s.L); if (s.money < c || s.L < 4 || (s.flags.lobbyAt != null && s.t - s.flags.lobbyAt < 12)) return false;
-  s.money -= c; s.flags.lobby = (s.flags.lobby || 0) + 1; s.flags.lobbyAt = s.t; s.Reg = Math.max(0, s.Reg - 12); s.Pub -= 3;
+  s.money -= c; s.flags.lobby = (s.flags.lobby || 0) + 1; s.flags.lobbyAt = s.t; s.Reg = Math.max(0, s.Reg - 12); s.Pub -= 3; polPush(s, -40);
   pushNews(s, 'Industry money floods the debate over the AI bill. Critics call it regulatory capture.', 'policy'); return true;
 }
 
 function advocate(s) { // publicly back binding rules
   var c = 0.3 * E(s.L); if (s.money < c || s.L < 3 || (s.flags.advAt != null && s.t - s.flags.advAt < 12)) return false;
-  s.money -= c; s.flags.adv = (s.flags.adv || 0) + 1; s.flags.advAt = s.t; s.Reg = Math.min(100, s.Reg + 10); s.Pub += 2;
+  s.money -= c; s.flags.adv = (s.flags.adv || 0) + 1; s.flags.advAt = s.t; s.Reg = Math.min(100, s.Reg + 10); s.Pub += 2; polPush(s, 30);
   pushNews(s, 'Your lab testifies in favor of binding rules for frontier AI. Some rivals call it pulling up the ladder.', 'policy'); return true;
 }
+// ---------------------------------------------------------------- v21: siting, local acceptance, named measures, outside interventions
+// Siting modes are loosely drawn from real fights over data centers (see NOTES.md and SITING_CASES): suburban corridors
+// near homes and historic land (Prince William County, Virginia), desert water (Tucson), farmland and a national grid
+// (Zeewolde; Ireland). The numbers are a modeling choice, not measurements.
+var SITING = {
+  corridor: { id: 'corridor', name: 'Suburban corridor', short: 'Suburban', mo: 0.67, c: 0.9, fr: 12,
+    note: 'Near existing lines and fiber: about a third faster and 10% cheaper. Neighbors notice the noise, the new transmission lines and the rezoning.' },
+  rural: { id: 'rural', name: 'Rural or industrial grid', short: 'Rural', mo: 1, c: 1, fr: 7,
+    note: 'The standard build. Water for cooling and farmland draw scrutiny.' },
+  colo: { id: 'colo', name: 'Clean power, co-located', short: 'Clean', mo: 1.5, c: 1.3, fr: 2,
+    note: 'Built beside its own clean generation with closed-loop cooling: half again as slow and 30% dearer, with little local friction.' }
+};
+var SITING_ORDER = ['corridor', 'rural', 'colo'];
+var HEAR_AT = 35, MORAT_AT = 70;
+function siteOf(s) { return SITING[s.siting] || SITING.rural; }
+function setSiting(s, id) { if (!SITING[id] || s.ended) return false; s.siting = id; return true; }
+function siteFriction(s) { // how much one new site adds to local friction (0-100)
+  var f = siteOf(s).fr * (s.energy === 'abroad' ? 0.5 : 1) * (enacted(s, 'gridstd') ? 0.6 : 1) * (s.flags.commFund ? 0.7 : 1);
+  return f * (1 + 0.06 * Math.min(10, s.dcOwned || 0));
+}
+function moratorium(s) { return s.flags.moratUntil != null && s.t < s.flags.moratUntil; }
+function localAcceptance(s) { return Math.round(100 - (s.local || 0)); }
+function addInt(s, k, title) { var st = s.stats; if (!st.ints) st.ints = []; st.ints.push({ t: s.t, k: k, title: title }); }
+function slipQueue(s, months, scale) { s.dcQ.forEach(function (d) { d.at += months; if (scale) d.amt *= scale; }); }
+
+// Named policy measures. Each moves through proposed -> in committee -> enacted, or stalls. Progress rises while
+// regulation sits above a measure's threshold and falls while it sits below; backing rules and lobbying push the
+// measure you have in focus. Enacted measures are permanent for the run.
+var MEASURES = [
+  { id: 'computerep', name: 'Compute reporting threshold', minF: 4, need: 22,
+    b: 'Training runs above a compute threshold must be reported to a regulator before they start.',
+    fx: 'Treaty odds +5 points: reported compute is easier to verify. Long-run regulation +2.',
+    pro: 'Safety researchers, most voters in polls', con: 'Open-weight developers, some startups' },
+  { id: 'gridstd', name: 'Grid and water siting standards', minF: 4.5, need: 28,
+    b: 'Clear rules on noise, water, backup generators and grid connections for large data centers.',
+    fx: 'Each new site adds 40% less local friction. Sites cost 6% more.',
+    pro: 'County boards, utilities, residents near sites', con: 'Developers on a deadline' },
+  { id: 'preevals', name: 'Mandatory pre-deployment safety evals', minF: 5, need: 34,
+    b: 'Frontier models must pass dangerous-capability tests before release.',
+    fx: 'Your incident risk −15%. Rival labs train 3% slower.',
+    pro: 'Evaluators, insurers', con: 'Product teams, fast followers' },
+  { id: 'disclose', name: 'Incident disclosure and whistleblower protections', minF: 5.5, need: 30,
+    b: 'Labs must report serious incidents, and staff who raise safety concerns are protected.',
+    fx: 'Your incident risk −8%. Long-run sentiment +2.',
+    pro: 'Researchers, journalists', con: 'Legal teams wary of liability' },
+  { id: 'cap', name: 'Frontier training cap', minF: 7, need: 58,
+    b: 'A domestic ceiling on the largest training runs, pending international rules.',
+    fx: 'Your capability research −10%, rival labs −12%. The Bloc program is not bound.',
+    pro: 'Much of the public, some safety researchers', con: 'Most labs, investors, national-security hawks' }
+];
+var MBY = {}; MEASURES.forEach(function (m) { MBY[m.id] = m; });
+var POL_COMMITTEE = 35;
+function polOf(s, id) { if (!s.pol) s.pol = {}; return s.pol[id]; }
+function enacted(s, id) { var m = s.pol && s.pol[id]; return !!(m && m.st === 'enacted'); }
+function polStatus(s, id) { // 'later' | 'proposed' | 'committee' | 'enacted' | 'stalled'
+  var m = polOf(s, id); if (!m) return 'later';
+  if (m.st === 'enacted') return 'enacted';
+  if (m.p < 8 && s.t - m.at > 12 && polRate(s, id) <= 0) return 'stalled';
+  return m.p >= POL_COMMITTEE ? 'committee' : 'proposed';
+}
+function polRate(s, id) { // progress per month toward enactment (out of 100)
+  var d = MBY[id]; var r = (s.Reg - d.need) * 0.1;
+  if (id === 'gridstd') r += Math.max(0, (s.local || 0) - 20) * 0.06;
+  return r;
+}
+function polTarget(s) { // the measure your next push goes to
+  var f = s.polFocus && polOf(s, s.polFocus);
+  if (f && f.st !== 'enacted') return s.polFocus;
+  for (var i = 0; i < MEASURES.length; i++) { var m = polOf(s, MEASURES[i].id); if (m && m.st !== 'enacted') return MEASURES[i].id; }
+  return null;
+}
+function setPolicyFocus(s, id) { var m = polOf(s, id); if (!m || m.st === 'enacted' || s.ended) return false; s.polFocus = id; return true; }
+function polPush(s, amt) { var id = polTarget(s); if (!id) return null; var m = s.pol[id]; m.p = clamp(m.p + amt, 0, 100); m.push = (m.push || 0) + (amt > 0 ? 1 : -1); polCheck(s, id); return id; }
+function polCheck(s, id) {
+  var m = s.pol[id]; if (m.st === 'enacted' || m.p < 100) return;
+  m.st = 'enacted'; m.p = 100; m.when = s.t;
+  addInt(s, 'measure', 'Enacted: ' + MBY[id].name);
+  pushNews(s, 'Enacted: ' + MBY[id].name.toLowerCase() + '. ' + MBY[id].fx, 'policy');
+}
+function polCount(s) { var n = 0; MEASURES.forEach(function (m) { if (enacted(s, m.id)) n++; }); return n; }
+function polRivalMult(s) { var m = 1; if (enacted(s, 'preevals')) m *= 0.97; if (enacted(s, 'cap') && !s.treaty) m *= 0.88; return m; }
+function measures(s) { return MEASURES.map(function (d) { var m = polOf(s, d.id); return { id: d.id, name: d.name, b: d.b, fx: d.fx, pro: d.pro, con: d.con, need: d.need, minF: d.minF, st: polStatus(s, d.id), p: m ? Math.round(m.p) : 0, rate: m ? polRate(s, d.id) : 0, focus: polTarget(s) === d.id }; }); }
+
+function civTick(s, dt) {
+  if (!s.pol) s.pol = {};
+  if (s.local == null) s.local = 0;
+  if (!s.stats.ints) s.stats.ints = [];
+  // local friction fades as sites become part of the landscape
+  if (s.local > 0) s.local = Math.max(0, s.local - (0.8 + 0.01 * s.local) * dt);
+  if (s.flags.moratUntil != null && s.t >= s.flags.moratUntil) { s.flags.moratUntil = null; s.local = Math.max(0, s.local - 25); pushNews(s, 'The local moratorium on new data centers expires. New sites can be permitted again, under closer watch.', 'policy'); }
+  if (s.cap != null && !moratorium(s) && s.local >= MORAT_AT) {
+    s.flags.moratUntil = s.t + 8; s.stats.morats = (s.stats.morats || 0) + 1; slipQueue(s, 3);
+    addInt(s, 'moratorium', 'Local moratorium on new data centers (8 months)');
+    pushNews(s, 'After months of packed hearings, local officials pause permits for new data centers for eight months. Sites already under way slip three months.', 'policy');
+  }
+  if (s.cap != null && s.local >= HEAR_AT && !moratorium(s) && s.inbox.length < 3 && (s.flags.hearAt == null || s.t - s.flags.hearAt >= 12) && !s.inbox.some(function (x) { return x.id === 'hearing'; })) {
+    s.flags.hearAt = s.t; s.flags.hearN = (s.flags.hearN || 0) + 1;
+    s.flags.hearKind = s.energy === 'abroad' || s.siting === 'colo' ? 'grid' : s.siting === 'corridor' ? 'county' : 'water';
+    raiseEvent(s, 'hearing');
+    addInt(s, 'hearing', HEAR_TITLE[s.flags.hearKind]);
+  }
+  // named measures enter the debate as the frontier advances, then move with regulation
+  var fr = frontier(s);
+  MEASURES.forEach(function (d) {
+    var m = s.pol[d.id];
+    if (!m) { if (fr >= d.minF && s.L >= 3) { s.pol[d.id] = { p: 0, st: 'live', at: s.t }; } return; }
+    if (m.st === 'enacted') return;
+    m.p = clamp(m.p + polRate(s, d.id) * dt, 0, 100);
+    polCheck(s, d.id);
+  });
+}
+var HEAR_TITLE = { county: 'County zoning hearing', water: 'Water and annexation vote', grid: 'Grid connection review' };
 // ---------------------------------------------------------------- decision events
 // Each: when(s) gate, text, options [{label, note, fx(s)}]
 var EVENTS = [
+  { id: 'hearing', def: 0, once: false, cd: 0, when: function () { return false; }, // v21: raised by local friction (civTick)
+    title: 'A local hearing on your sites', ttl: function (s) { return HEAR_TITLE[s.flags.hearKind] || 'A local hearing on your sites'; },
+    text: function (s) {
+      var k = s.flags.hearKind;
+      if (k === 'county') return 'The county board takes public comment on rezoning farmland beside a subdivision for your next campus. Speakers keep coming past midnight: generator noise, new transmission lines across their yards, a historic site next door. The board can approve, scale it back or deny it.';
+      if (k === 'grid') return 'The grid operator says your region is short of capacity: new large loads may wait years for a connection unless they bring their own generation or storage. Data centers already draw a large share of the region\'s power. It wants an answer before it rules on your next sites.';
+      return 'Your next campus needs city water to cool it, which means annexing county land. Hundreds of residents pack two public meetings over water use in a dry region, and the council votes next month.';
+    },
+    opts: [
+      { label: 'Negotiate a scaled-back permit', note: 'No cost. Local friction −18, regulation +1. Sites under way slip 3 months and add 20% less capacity.', news: 'Your lab agrees to a smaller permit after a long night of public comment.', fx: function (s) { s.local = Math.max(0, s.local - 18); s.Reg += 1; slipQueue(s, 3, 0.8); } },
+      { label: 'Concede: closed-loop cooling and a community fund', note: 'Local friction −30, sentiment +2, and every later site adds 30% less friction. Sites under way slip 1 month.', cost: function (s) { return 0.3 * dcCost(s); }, news: 'Your lab commits to closed-loop cooling and a community power fund near its sites.', fx: function (s) { s.local = Math.max(0, s.local - 30); s.Pub += 2; s.flags.commFund = true; slipQueue(s, 1); } },
+      { label: 'Push through: ask the state to preempt local rules', note: 'No delay. Local friction +12, sentiment −3, regulation −2. If friction passes 60, local officials answer with a moratorium.', cost: function (s) { return 0.2 * E(s.L); }, news: 'State lawmakers move to override local zoning for your data centers. Residents call it a power grab.', fx: function (s) { s.local = Math.min(100, s.local + 12); s.Pub -= 3; s.Reg = Math.max(0, s.Reg - 2); s.flags.preempt = (s.flags.preempt || 0) + 1; if (s.local >= 60 && !moratorium(s)) s.local = Math.max(s.local, MORAT_AT); } }
+    ] },
   { id: 'investor', def: 0, once: false, cd: 0, when: function (s) { return false; }, // fired on integer crossings
     title: 'A bigger round', text: function (s) { return 'Investors offer ' + fmtMoney(s.flags.offer) + ' at a higher valuation. The term sheet asks for a faster release cadence.'; },
     opts: [
@@ -916,7 +1048,7 @@ function fmtMoney(m) {
 var DUE = 4;   // months before the board decides for you
 function raiseEvent(s, id) {
   if (s.inbox.some(function (x) { return x.id === id; })) return;
-  s.inbox.push({ id: id, t: s.t, due: s.t + DUE, k: ++s.newsSeq, txt: EBY[id].text(s) }); s.eventCd[id] = s.t;
+  s.inbox.push({ id: id, t: s.t, due: s.t + DUE, k: ++s.newsSeq, txt: EBY[id].text(s), title: EBY[id].ttl ? EBY[id].ttl(s) : undefined }); s.eventCd[id] = s.t;
 }
 function choose(s, idx, id, auto) {
   var i = 0; if (id != null) { i = -1; for (var j = 0; j < s.inbox.length; j++) if (s.inbox[j].id === id) i = j; }
@@ -932,8 +1064,8 @@ function choose(s, idx, id, auto) {
   }
   s.inbox.splice(i, 1);
   if (o.cost && s.money >= o.cost(s)) s.money -= o.cost(s);
-  o.fx(s); s.stats.decisions.push({ id: e.id, opt: idx, t: s.t, title: e.title, label: o.label, auto: !!auto });
-  if (auto) { s.stats.autoDecisions = (s.stats.autoDecisions || 0) + 1; pushNews(s, 'No call from you on "' + e.title.toLowerCase() + '", so the board chose: ' + o.label.toLowerCase() + '.', 'warn'); }
+  o.fx(s); s.stats.decisions.push({ id: e.id, opt: idx, t: s.t, title: it.title || e.title, label: o.label, auto: !!auto });
+  if (auto) { s.stats.autoDecisions = (s.stats.autoDecisions || 0) + 1; pushNews(s, 'No call from you on "' + (it.title || e.title).toLowerCase() + '", so the board chose: ' + o.label.toLowerCase() + '.', 'warn'); }
   else if (o.news) pushNews(s, typeof o.news === 'function' ? o.news(s) : o.news, o.tone || 'react');
   return true;
 }
@@ -1022,7 +1154,7 @@ function step(s) {
     var behind = s.L - rv.L;
     var race = 1 + clamp(behind * (s.L >= 7.5 ? 0.5 : 0.3), 0, s.L >= 7.5 ? 1.0 : 0.5) + rv.boost + (s.hold ? 0.25 : 0);   // fast followers; a hold invites a sprint
     var m = base * race;
-    if (rv.kind !== 'nation') m *= 1 - s.Reg * 0.003;
+    if (rv.kind !== 'nation') m *= (1 - s.Reg * 0.003) * polRivalMult(s);
     if (rv.kind === 'nation' && s.flags.exportSupport) m *= 0.78;
     if (rv.posture === 'race') m *= 1.08;
     else if (rv.posture === 'open') m *= 0.97;
@@ -1039,6 +1171,7 @@ function step(s) {
   s.Pub += (pubTarget(s) - s.Pub) * 0.035 * dt;
   s.Reg += (regTarget(s) - s.Reg) * 0.03 * dt;
   s.Pub = clamp(s.Pub, 0, 100); s.Reg = clamp(s.Reg, 0, 100);
+  civTick(s, dt);
   var regJ = 1 - s.Reg * 0.003;
   if (s.L > 5.6) s.Jc = Math.min(90, s.Jc + deployMult(s) * (s.L - 5.6) * 0.17 * (has(s, 'enterprise') ? 1.5 : 0.6) * regJ * dt);
   if (has(s, 'robotics')) s.Jp = Math.min(90, s.Jp + deployMult(s) * Math.max(0.3, s.L - 6.5) * 0.2 * s.robotScope * regJ * dt);
@@ -1090,7 +1223,7 @@ function step(s) {
   }
   if (s.treaty) {
     var dfx = 0.016 * (has(s, 'verify') ? 0.35 : 1) * (s.flags.exportSupport ? 1.3 : 1) * (1 + 0.5 * Math.max(0, s.rivals[2].L - s.L)) * (isState(s) ? 1.35 : 1) * (isDoc(s, 'bigtech') ? 1.35 : 1);
-    if (rand(s) < dfx * dt) { s.treaty = null; s.stats.treatyEnd = s.t; s.flags.defectBoost = s.t + 24; s.Pub -= 4; pushNews(s, s.mods && s.mods.state ? 'Inspectors find undeclared training runs at Atlantic consortium sites. The treaty collapses.' : 'Satellite images show a large undeclared datacenter in the bloc. The treaty collapses.', 'bad'); }
+    if (rand(s) < dfx * dt) { s.treaty = null; s.stats.treatyEnd = s.t; addInt(s, 'collapse', 'Treaty collapses'); s.flags.defectBoost = s.t + 24; s.Pub -= 4; pushNews(s, s.mods && s.mods.state ? 'Inspectors find undeclared training runs at Atlantic consortium sites. The treaty collapses.' : 'Satellite images show a large undeclared datacenter in the bloc. The treaty collapses.', 'bad'); }
   }
   // stats & history
   s.stats.allocSum += s.alloc * dt; s.stats.allocN += dt;
@@ -1209,6 +1342,7 @@ function summitOdds(s) {
   if (isState(s)) p -= 0.14;   // the other side does not trust a state program's word
   if (isDoc(s, 'bigtech')) p -= 0.16;
   if (s.flags.chipTrace) p += 0.06;
+  if (enacted(s, 'computerep')) p += 0.05;   // v21: reported compute is easier to verify
   p = clamp(p, 0.05, 0.9);
   return p;
 }
@@ -1217,10 +1351,10 @@ function summit(s) {
   var p = summitOdds(s); s.flags.lastTreatyOdds = p;
   if (rand(s) < p) {
     s.treaty = { start: s.t, holdFor: 24, L0: s.L, S0: s.S, gap0: gap(s), trueS0: trueS(s), C0: control(s) };
-    s.stats.treatyAt = s.t;
+    s.stats.treatyAt = s.t; addInt(s, 'treaty', 'Treaty signed: frontier training capped for every lab');
     pushNews(s, 'Treaty signed: frontier training above an agreed compute cap is suspended, with inspections. If the cap holds for 24 months, the pause will have been long enough to count as stable — you will be asked then what to do with it.', 'good');
   }
-  else { pushNews(s, 'The summit ends without a deal. Each side blames the other, and everyone speeds up.', 'warn'); s.rivals.forEach(function (r) { r.boost += 0.12; }); }
+  else { addInt(s, 'summit', 'Summit ends without a deal'); pushNews(s, 'The summit ends without a deal. Each side blames the other, and everyone speeds up.', 'warn'); s.rivals.forEach(function (r) { r.boost += 0.12; }); }
 }
 
 // ---------------------------------------------------------------- endings
@@ -1891,7 +2025,33 @@ var SOURCES = {
   cais2023: { t: 'Center for AI Safety (2023). Statement on AI Risk.', u: 'https://www.safe.ai/work/statement-on-ai-risk' },
   grace2024: { t: 'Grace et al. (2024). Thousands of AI Authors on the Future of AI. arXiv:2401.02843.', u: 'https://arxiv.org/abs/2401.02843' },
   finnveden: { t: 'Finnveden, Riedel & Shulman (2022). AGI and Lock-in. Forethought.', u: 'https://www.forethought.org/research/agi-and-lock-in' },
-  templeton: { t: 'Templeton et al. (2024). Scaling Monosemanticity. Anthropic / Transformer Circuits.', u: 'https://transformer-circuits.pub/2024/scaling-monosemanticity/' }
+  templeton: { t: 'Templeton et al. (2024). Scaling Monosemanticity. Anthropic / Transformer Circuits.', u: 'https://transformer-circuits.pub/2024/scaling-monosemanticity/' },
+  pwdg: { t: 'Virginia Business (Jul 2026). Prince William Digital Gateway data center project officially dies.', u: 'https://virginiabusiness.com/prince-william-digital-gateway-data-center-project-officially-dies/' },
+  chandler: { t: 'City of Chandler, Arizona (Jan 2023). Chandler\'s data center ordinance now in effect.', u: 'https://www.chandleraz.gov/news-center/chandlers-data-center-ordinance-now-effect' },
+  tucson: { t: 'Tucson Sentinel (Aug 2025). Tucson City Council pulls plug on Amazon\'s Project Blue.', u: 'https://www.tucsonsentinel.com/local/report/080625_project_blue/' },
+  zeewolde: { t: 'DCD (Jul 2022). Meta officially kills Zeewolde data center after pushback in the Netherlands.', u: 'https://www.datacenterdynamics.com/en/news/facebook-parent-meta-officially-kills-zeewolde-data-center-after-pushback-in-the-netherlands/' },
+  csoie: { t: 'Central Statistics Office, Ireland (Jul 2026). Data Centres Metered Electricity Consumption 2025.', u: 'https://www.cso.ie/en/releasesandpublications/ep/p-dcmec/datacentresmeteredelectricityconsumption2025/data/' },
+  eirgrid: { t: 'EirGrid (May 2026). Data Centre Constrained Area Overview.', u: 'https://cms.eirgrid.ie/sites/default/files/publications/Data-Centre-Constrained-Area-Overview-May-2026.pdf' }
+};
+// v21: real siting fights the power lever and the local hearing draw on. Facts only; the game's numbers are its own.
+var SITING_CASES = [
+  { id: 'pwdg', place: 'Prince William County, Virginia', t: 'In December 2023 the county board voted 4–3 to rezone about 2,100 acres beside Manassas National Battlefield Park for up to 37 data center buildings, after a public meeting of about 27 hours. Residents sued; in August 2025 a circuit judge voided the rezoning over defects in the public notice, the Court of Appeals agreed in March 2026, and by July 2026 the developers had dropped their appeals.', src: ['pwdg'] },
+  { id: 'chandler', place: 'Chandler, Arizona', t: 'In December 2022 the city council unanimously limited new data centers to specially approved planned-development zoning, and required a pre-construction noise baseline, noise no louder than that baseline, five years of annual noise studies and limits on backup-generator testing.', src: ['chandler'] },
+  { id: 'tucson', place: 'Tucson and Pima County, Arizona', t: 'In June 2025 Pima County agreed to sell 290 acres for "Project Blue", an Amazon-linked campus that needed annexation and city water. After packed public meetings over water and power use, the Tucson City Council voted 7–0 in August 2025 to end negotiations, and began drafting rules for large water users and data center zoning.', src: ['tucson'] },
+  { id: 'zeewolde', place: 'Zeewolde, the Netherlands', t: 'The town approved a zoning plan for a 200 MW Meta campus on farmland in December 2021. The national Senate asked the government to block it, the government declined to sell part of the land, and Meta cancelled the project in July 2022. The Dutch government had paused new hyperscale data centers in February 2022.', src: ['zeewolde'] },
+  { id: 'ireland', place: 'Ireland', t: 'Data centers used 21% of metered electricity in 2023 and 23% in 2025. From 2022 the grid operator, EirGrid, treated the Dublin area as constrained and stopped offering new data center connections there; since December 2025 new sites must bring matching on-site or nearby generation or storage.', src: ['csoie', 'eirgrid'] }
+];
+// v21: where people have a say outside any lab. Ordinary civic steps; no party, no bill.
+var CIVIC = {
+  lead: 'This simulation is a way to explore the dynamics. In real life, most of the levers outside the lab are civic, and they are open to anyone.',
+  steps: [
+    { k: 'Local hearings', t: 'Zoning boards, planning commissions and utility commissions decide where data centers go and how they are powered and cooled. Agendas are public, and most take spoken or written comment.' },
+    { k: 'Public comment periods', t: 'State and federal agencies publish proposed rules, including on AI, energy and water, and must read the comments they receive.' },
+    { k: 'Your representatives', t: 'Local, state and national representatives keep track of what constituents write and call about. A specific, first-hand message carries weight.' },
+    { k: 'Schools and workplaces', t: 'School boards, employers and professional bodies are writing their own AI policies now. Their meetings and drafts are often open to the people they cover.' },
+    { k: 'Voting', t: 'Every one of these bodies answers to voters, from the county board up.' }
+  ],
+  foot: 'None of this tells you what to think. It is where the decisions are made.'
 };
 var GLOSS_READ = {
   ml: ['alexnet'], nn: ['alexnet', 'szegedy'], llm: ['transformer', 'kaplan'],
@@ -1972,6 +2132,7 @@ function timeline(s) {
   if (s.stats && s.stats.lostAt != null) ev.push({ t: s.stats.lostAt, tx: 'Control is effectively lost.' });
   if (s.stats && s.stats.treatyAt != null) ev.push({ t: s.stats.treatyAt, tx: 'A treaty is agreed.' });
   if (s.flags && s.flags.misuseHit) ev.push({ t: s.ended ? s.ended.t : s.t, tx: 'Catastrophic misuse.' });
+  (s.stats && s.stats.ints || []).forEach(function (x) { if (x.k === 'measure' || x.k === 'moratorium') ev.push({ t: x.t, tx: x.title + '.' }); });
   if (s.ended) {
     var endTx = (ENDINGS[s.ended.id] || {}).title || 'The run ends.';
     if (s.ended.id === 'treaty') endTx = 'The agreed span of the pause is reached.';
@@ -2120,6 +2281,7 @@ var api = { STEP: STEP, ERAS: ERAS, PROJECTS: P, PBY: PBY, CARDS: CARDS, EVENTS:
   hireCost: hireCost, hireBatch: hireBatch, computeCost: computeCost, computeBatch: computeBatch, income: income, burn: burn, revenue: revenue, grant: grant,
   rates: rates, gap: gap, unc: unc, drift: drift, trueGap: trueGap, frontier: frontier, slack: slack, trust: trust, theftRisk: theftRisk, incidentRisk: incidentRisk, eraOf: eraOf, gateCap: gateCap, aiMult: aiMult, rsiFloor: rsiFloor,
   deployLevel: deployLevel, debrief: debrief, whatIf: whatIf, epilogue: epilogue, realParallel: realParallel, summitOdds: summitOdds, glossary: glossary, DOCTRINES: DOCTRINES, docOf: docOf, optCost: function (s, e, i) { var o = e.opts[i]; return o && o.cost ? o.cost(s) : 0; }, buildDC: buildDC, dcCost: dcCost, dcBatch: dcBatch, dcMonths: dcMonths, pendingCap: pendingCap, dcCount: dcCount, layoff: layoff, releaseCompute: releaseCompute, canRestructure: canRestructure, effK: effK, capParts: capParts, safeParts: safeParts, capMult: capMult, safeMult: safeMult, sectors: sectors, posture: posture, safetyRep: safetyRep, DUE: DUE, setUnc: function (u) { UNC0 = u; }, fmtMoney: fmtMoney, dateStr: dateStr, E: E, has: has, pushNews: pushNews, START_YEAR: START_YEAR,
-  etaASI: etaASI, controlCost: controlCost, controlOdds: controlOdds, containEffNote: containEffNote, growthHaltReason: growthHaltReason, controlLevers: controlLevers, containToolCopy: containToolCopy, testBar: function (s) { var w = lossWindow(s); return { bar: w.bar, depth: w.depth }; }, endingCause: endingCause, armTripwire: armTripwire, armSandbox: armSandbox, killSwitch: killSwitch, isState: isState, isDoc: isDoc, control: control, CTRL_LOST: CTRL_LOST, alignedAtLoss: alignedAtLoss, fmtGap: fmtGap, gapAtLoss: gapAtLoss, trueS: trueS, evalAware: evalAware, takeoffKind: takeoffKind, alignedTo: alignedTo, misuseRisk: misuseRisk, rivalReact: rivalReact, SEV: SEV, TIERS: TIERS, TIER_NAME: TIER_NAME, severityOf: severityOf, isFail: isFail, lossSeverity: lossSeverity, sevRange: sevRange, rivalTierOf: rivalTierOf };
+  etaASI: etaASI, controlCost: controlCost, controlOdds: controlOdds, containEffNote: containEffNote, growthHaltReason: growthHaltReason, controlLevers: controlLevers, containToolCopy: containToolCopy, testBar: function (s) { var w = lossWindow(s); return { bar: w.bar, depth: w.depth }; }, endingCause: endingCause, armTripwire: armTripwire, armSandbox: armSandbox, killSwitch: killSwitch, isState: isState, isDoc: isDoc, control: control, CTRL_LOST: CTRL_LOST, alignedAtLoss: alignedAtLoss, fmtGap: fmtGap, gapAtLoss: gapAtLoss, trueS: trueS, evalAware: evalAware, takeoffKind: takeoffKind, alignedTo: alignedTo, misuseRisk: misuseRisk, rivalReact: rivalReact, SEV: SEV, TIERS: TIERS, TIER_NAME: TIER_NAME, severityOf: severityOf, isFail: isFail, lossSeverity: lossSeverity, sevRange: sevRange, rivalTierOf: rivalTierOf,
+  SITING: SITING, SITING_ORDER: SITING_ORDER, siteOf: siteOf, setSiting: setSiting, siteFriction: siteFriction, moratorium: moratorium, localAcceptance: localAcceptance, HEAR_AT: HEAR_AT, MORAT_AT: MORAT_AT, MEASURES: MEASURES, MBY: MBY, measures: measures, polStatus: polStatus, polTarget: polTarget, setPolicyFocus: setPolicyFocus, polCount: polCount, enacted: enacted, polRate: polRate, POL_COMMITTEE: POL_COMMITTEE, SITING_CASES: SITING_CASES, CIVIC: CIVIC };
 if (typeof module !== 'undefined') module.exports = api; else root.SIM = api;
 })(this);

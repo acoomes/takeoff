@@ -671,6 +671,10 @@ function showAssumptions() {
   h += '<div class="kick">What this model assumes</div><ul>' + A.thesis.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
   h += '<div class="kick">Where reasonable experts disagree</div><ul>' + A.disagree.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
   h += '<p>' + esc(A.omitted) + '</p>';
+  if (S.SITING_CASES) {
+    h += '<div class="kick">Where data centers get built</div><p>The siting choice, local acceptance and local hearings are loosely drawn from real cases. The game\'s numbers are its own.</p><ul>' + S.SITING_CASES.map(function (c) { return '<li><b>' + esc(c.place) + '.</b> ' + esc(c.t) + '</li>'; }).join('') + '</ul>';
+    h += citesHtml(S.sourceList([].concat.apply([], S.SITING_CASES.map(function (c) { return c.src; }))));
+  }
   h += '<div class="kick">Further reading</div>' + citesHtml(S.sourceList(A.read));
   h += '</div><div class="foot"><button class="primary" data-act="close">Close</button></div>';
   openModal(h);
@@ -865,6 +869,13 @@ function notesHtml(q) {
 function confirmNew() {
   openModal('<div class="kick">New run</div><h3>Start over?</h3>' + (s.ended ? '' : '<p>Your current run will be lost.</p>') + modsHtml() + '<div class="foot"><button class="tb" data-act="close">Cancel</button><button class="primary" data-act="reallynew">Start a new run</button></div>');
 }
+// v21: a calm, nonpartisan note on where people have a say outside any lab
+function civicHtml() {
+  var C = S.CIVIC; if (!C) return '';
+  var ints = (s.stats.ints || []).filter(function (x) { return x.k === 'measure' || x.k === 'hearing' || x.k === 'moratorium'; }).length;
+  return '<section class="civic" id="civic" aria-labelledby="civic-h"><h4 class="kick" id="civic-h">Where you have a say</h4><p>' + esc(C.lead) + (ints ? ' In this run, ' + ints + (ints === 1 ? ' outside intervention' : ' outside interventions') + ' — hearings, moratoria and enacted rules — bent the curve.' : '') + '</p><ul>' +
+    C.steps.map(function (x) { return '<li><b>' + esc(x.k) + '.</b> ' + esc(x.t) + '</li>'; }).join('') + '</ul><p class="sub">' + esc(C.foot) + '</p></section>';
+}
 function showEnd() {
   var en = S.ENDINGS[s.ended.id], d = S.debrief(s);
   var title = en.title, tone = en.tone;
@@ -904,6 +915,7 @@ function showEnd() {
   if (s.stats.decisions.length) h += '<div class="kick">Your decisions</div><ul>' + s.stats.decisions.map(function (x) { return '<li><span class="sub num">' + S.dateStr(x.t) + '</span> ' + esc(x.title) + ': ' + esc(x.label) + (x.auto ? ' <span class="sub">(board)</span>' : '') + '</li>'; }).join('') + '</ul>';
   if (d.q.length) h += '<div class="kick">To think about</div><ul>' + d.q.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>';
   if (d.reading && d.reading.length) h += '<div class="kick">Further reading</div>' + citesHtml(d.reading);
+  h += civicHtml();
   h += '<p class="sub">This is a model, not a forecast. Real outcomes depend on things nobody can simulate well; the point is the shape of the tradeoffs. Assumptions are in the menu.</p>';
   h += '<div class="kick">Next run</div>' + modsHtml();
   h += '<div class="foot"><button class="tb" data-act="close">Look around</button><button class="primary" data-act="reallynew">New run</button></div>';
@@ -945,7 +957,7 @@ function doHire() { if (S.hire(s)) { ui.didHire = true; snd.click(); renderAll()
 function doComp() { if (S.addCompute(s)) { ui.didComp = true; snd.click(); renderAll(); } }
 $('hire').onclick = doHire;
 $('comp').onclick = doComp;
-function doDc() { if (S.buildDC(s)) { snd.buy(); toast('Datacenter under construction', 'Online in ' + S.dcMonths(s) + ' months.'); renderAll(); } }
+function doDc() { if (S.buildDC(s)) { snd.buy(); toast('Datacenter under construction', S.siteOf(s).name + '. Online in ' + S.dcMonths(s) + ' months. Local acceptance ' + S.localAcceptance(s) + '.'); renderAll(); } }
 $('dc').onclick = doDc;
 $('dock').onclick = function (ev) { var b = ev.target.closest('[data-act]'); if (!b || b.disabled) return; if (b.dataset.act === 'hire') doHire(); if (b.dataset.act === 'comp') doComp(); if (b.dataset.act === 'dc') doDc(); };
 $('nav').onclick = function (ev) { var b = ev.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); };
@@ -1191,11 +1203,11 @@ var TERMS = {
   // ---- impact tiles
   sentiment: { t: 'Sentiment', b: 'How the public feels about AI, 0–100.',
     good: 'Above 45 (a treaty needs it). Below 12 for 14 months, emergency law shuts the labs down.',
-    moves: 'Incidents and job losses push it down (a transition program halves the job effect). Useful products, published safety work and frameworks lift it. Powerful systems make people uneasy. Lobbying lowers it for good.' },
+    moves: 'Incidents, job losses and local fights over your sites push it down (a transition program halves the job effect). Useful products, published safety work, frameworks and incident disclosure rules lift it. Powerful systems make people uneasy. Lobbying lowers it for good.' },
   regulation: { t: 'Regulation', b: 'How tightly governments oversee frontier AI, 0–100.',
     can: 'Back binding rules or lobby against them, under Policy in Your levers.',
     good: 'Depends on your goal: it slows everyone\'s research and revenue a little, cuts incident risk, and a treaty needs at least 35.',
-    moves: 'Rises when sentiment falls and as the frontier advances. Advocacy, frameworks and reporting rules raise it; lobbying lowers it.' },
+    moves: 'Rises when sentiment falls, as the frontier advances, and when local fights over your sites grow. Advocacy, frameworks, reporting rules and an enacted compute reporting threshold raise it; lobbying lowers it.' },
   record: { t: 'Safety record', b: 'Your credibility as a careful actor.',
     good: 'Higher helps treaty talks, and adds to your grants.',
     moves: 'Frameworks, reporting, publishing, disclosure, advocacy and a safety-weighted split raise it. Rushing evals and lobbying lower it.' },
@@ -1207,7 +1219,7 @@ var TERMS = {
     moves: 'From capability 5: more likely over the gap limit, with wider deployment, and in later eras. Evaluations and control protocols cut the risk; so does regulation.' },
   // ---- v19: panels
   levers: { t: 'Your levers', b: 'Every dial in your lab: staff, compute, power, the research split, deployment, policy and the treaty. The inbox and Programs are the other places you act.',
-    can: 'Hire or let staff go, add or release compute, build datacenters, set the split, hold scaling, pick a deployment level, and back or lobby against rules.',
+    can: 'Hire or let staff go, add or release compute, choose where to build datacenters, set the split, hold scaling, pick a deployment level, and back or lobby against named rules.',
     good: 'Spending that keeps you near the frontier without letting the gap run past the limit.',
     moves: 'Cash sets what you can afford. Levers open up as the run goes on: deployment with your first product or at capability 3, backing rules at 3, power and lobbying at 4, Hold once AI does research itself.' },
   lab: { t: 'Your lab', b: 'Cash, monthly net, runway, alignment in detail and research multipliers. A readout, not a control: it shows what your levers add up to.',
@@ -1225,9 +1237,9 @@ var TERMS = {
     moves: 'Chip prices halve every 30 months but rise with capability. Upkeep is a monthly cost. Export controls, a cloud partner and a fab deal change prices.',
     now: function () { return 'Now: ' + fmtN(s.K) + (s.cap != null ? ', ' + fmtN(Math.min(s.K, s.cap)) + ' powered' : '') + '.'; } },
   power: { t: 'Power and datacenters', b: 'From capability 4, compute needs power. Compute beyond your powered capacity sits idle. A datacenter adds about 40% more capacity once it is built.',
-    can: 'Build a datacenter, up to two at a time. Each takes about 6 months: 3 with gas turbines, 9 with a nuclear deal, 4 abroad.',
-    good: 'Powered capacity a step ahead of the compute you plan to add.',
-    moves: 'Building a datacenter does not itself change sentiment or regulation. Energy decisions can: a clean power deal lifts sentiment a little, cheap power lowers it a little, and sites abroad weaken security.',
+    can: 'Pick where the next site goes, then build, up to two at a time. A rural site takes about 6 months (3 with gas turbines, 9 with a nuclear deal, 4 abroad); a suburban site about a third less, a clean co-located site half again as long.',
+    good: 'Powered capacity a step ahead of the compute you plan to add, with neighbors who will let you build the next one.',
+    moves: 'Every new site adds local friction: 12 suburban, 7 rural, 2 clean co-located, more as your footprint grows, half as much abroad. Friction above 30 lowers sentiment and raises regulation. At 35 a local hearing lands in your inbox; at 70 local officials pause new permits for 8 months. Energy decisions still count: a clean power deal lifts sentiment a little, cheap power lowers it a little, and sites abroad weaken security.',
     now: function () { return s.cap == null ? 'Not needed yet. Power starts to matter at capability 4.' : 'Now: ' + fmtN(Math.min(s.K, s.cap)) + ' of ' + fmtN(s.cap) + ' powered' + (s.dcQ.length ? ', ' + s.dcQ.length + ' under construction' : '') + '.'; } },
   split: { t: 'Research split', b: 'How your researchers divide their time between capability (more powerful systems, more revenue) and safety (alignment). It is the main dial on the gap.',
     can: 'Drag the slider. Once AI does research itself, Hold stops capability work outright.',
@@ -1242,10 +1254,29 @@ var TERMS = {
     can: 'Pick one. Each option lists its sales, net, and incident and misuse risk.',
     good: 'The revenue you need, at a risk you can carry.',
     moves: 'Wider release multiplies product sales (×0.5, ×1, ×1.7), incident risk (×0.6, ×1, ×1.5), misuse risk and the pace of automation. From capability 6, Cautious adds 0.2 to control and Aggressive takes 0.3 away.' },
-  policy: { t: 'Policy', b: 'Your lab\'s public stance on binding rules for frontier AI.',
-    can: 'Back binding rules (from capability 3) or lobby against them (from 4). Each can be used once every 12 months.',
+  policy: { t: 'Policy', b: 'Your lab\'s public stance on binding rules for frontier AI, and the named measures being debated.',
+    can: 'Pick a measure under All measures, then back binding rules (from capability 3) or lobby against them (from 4). Each can be used once every 12 months.',
     good: 'Depends on your plan: rules slow everyone and make a treaty possible; lobbying buys speed and costs trust.',
-    moves: 'Backing rules: regulation +10 now and its long-run level +6, sentiment +2, safety record up. Lobbying: regulation −12 now and its long-run level −12, sentiment −3 now and its long-run level −4, safety record −2.' },
+    moves: 'Backing rules: regulation +10 now and its long-run level +6, sentiment +2, safety record up, and +30 support for the measure in focus. Lobbying: regulation −12 now and its long-run level −12, sentiment −3 now and its long-run level −4, safety record −2, and −40 support for the measure in focus.' },
+  measures: { t: 'Named measures', b: 'Five rules that enter the debate as the frontier advances. Each is proposed, then in committee at 35 support, and enacted at 100. One that sits near zero for a year is stalled.',
+    can: 'Choose which measure your next push goes to. Backing rules adds 30 support; lobbying takes 40 away.',
+    good: 'Depends on your plan. Enacted measures are permanent for the run, and most bind rivals as well as you.',
+    moves: 'Support grows each month by a tenth of how far regulation sits above the measure\'s threshold, and shrinks when it sits below. Grid and water standards also gain from local friction. Thresholds: compute reporting 22, siting standards 28, pre-deployment evals 34, incident disclosure 30, training cap 58.',
+    extra: 'Effects when enacted. Compute reporting: treaty odds +5 points, long-run regulation +2. Siting standards: new sites add 40% less friction and cost 6% more. Pre-deployment evals: your incident risk −15%, rival labs 3% slower. Incident disclosure: your incident risk −8%, long-run sentiment +2. Training cap: your capability research −10% and rival labs −12%, outside a treaty; the Bloc program is not bound.',
+    now: function () { return 'Now: ' + S.polCount(s) + ' of 5 enacted.' + (S.polTarget(s) ? ' Next push: ' + S.MBY[S.polTarget(s)].name.toLowerCase() + '.' : ''); } },
+  siting: { t: 'Where to build', b: 'Each new datacenter goes in one of three kinds of place. The choice trades build time and cost against how neighbors react.',
+    can: 'Pick Suburban, Rural or Clean before you build. Sites already under way keep the choice they were built with.',
+    good: 'Fast enough to keep compute powered, without spending down local acceptance you will need later.',
+    moves: 'Suburban corridor: about a third faster, 10% cheaper, 12 friction a site. Rural or industrial grid: the standard build, 7 friction. Clean power, co-located: half again as slow, 30% dearer, 2 friction. A community fund cuts friction from later sites by 30%; siting standards by 40%.',
+    extra: 'Drawn from real fights over data centers: rezoning beside Manassas battlefield in Prince William County, Virginia; noise rules in Chandler, Arizona; water and Project Blue in Tucson; farmland and Meta in Zeewolde; grid limits around Dublin. Sources are in How this model works.' },
+  localacc: { t: 'Local acceptance', b: 'How willing the communities around your sites are to let you build more, 0–100. It is 100 minus local friction.',
+    can: 'Build in quieter places, answer hearings with concessions, or back grid and water siting standards.',
+    good: 'Above 65. Below that a local hearing lands in your inbox; below 30, local officials pause new permits for 8 months.',
+    moves: 'Each new site lowers it; it recovers about one point a month. Below 70 it starts to pull sentiment down and regulation up. Pushing a site through with state preemption costs it 12 and can set off a moratorium.',
+    now: function () { return 'Now: ' + S.localAcceptance(s) + (S.moratorium(s) ? ', with a moratorium on new sites for ' + Math.max(1, Math.ceil(s.flags.moratUntil - s.t)) + ' more months' : '') + '.'; } },
+  interventions: { t: 'Outside interventions', b: 'Things the world does to the race that are not your decisions: enacted measures, local hearings and moratoria, summits and treaties.',
+    good: 'A reminder that the curve is not a runaway train. Rules, permits and treaties bend it.',
+    moves: 'Each shows on the chart as a small cyan mark on the time axis with a faint rule above it. Hover or tap near one to read it.' },
   treaty: { t: 'International treaty', b: 'A summit to cap frontier training for every lab. If a deal is reached, your growth falls to about 6% of the uncapped rate for 24 months; then you choose to hold, extend or lift.',
     can: 'Propose it in Programs once the requirements are met. The summit follows 3 months later.',
     good: 'Requirements met, verification in place, and odds high enough before you call it.',
@@ -1257,7 +1288,7 @@ var TERMS = {
     can: 'Arm a tripwire, sandbox the system, or try a kill switch. Each costs money and can fail; failure odds rise with the gap and with capability.',
     good: 'Control above 2 for as long as possible, and your estimate of the true gap inside the test.',
     moves: 'Safety programs, a hold, a treaty and cautious deployment slow the slide. None of them rewinds it.' },
-  chart: { t: 'The chart', b: 'Capability, measured alignment and control over time, with rivals behind them. The band is test uncertainty; the line is your gap limit; diamonds are your decisions.',
+  chart: { t: 'The chart', b: 'Capability, measured alignment and control over time, with rivals behind them. The band is test uncertainty; the line is your gap limit; diamonds are your decisions; cyan marks are outside interventions.',
     good: 'Alignment tracking capability closely, inside the limit.',
     moves: 'You watch it here and steer it from your levers, programs and decisions.' },
   news: { t: 'News', b: 'What the world notices: your moves, rivals, incidents, policy and the economy.',
@@ -1567,12 +1598,12 @@ function renderLab() {
     $('pw').innerHTML = '<span class="pw-n num">' + fmtN(used) + ' / ' + fmtN(s.cap) + '</span><span class="pw-u">powered</span>';
     var bar = $('pwbar'); bar.firstChild.style.width = Math.min(100, used / Math.max(tot, s.K) * 100) + '%'; bar.firstChild.style.background = s.K > s.cap ? 'var(--bad)' : 'var(--cap)';
     bar.lastChild.style.left = (s.cap / Math.max(tot, s.K) * 100) + '%'; bar.lastChild.style.width = (pend / Math.max(tot, s.K) * 100) + '%';
-    var c = S.dcCost(s), q = s.dcQ.length;
-    var dcLab = q >= 2 ? 'two sites under way' : '+' + fmtN(S.dcBatch(s)) + ' for ' + fm(c);
-    var dockLab = q >= 2 ? '2 under way' : dcLab;
-    setBuy($('dc'), $('dcc'), q >= 2 ? Infinity : c, dcLab);
+    var c = S.dcCost(s), q = s.dcQ.length, mor = S.moratorium(s), morLeft = mor ? Math.max(1, Math.ceil(s.flags.moratUntil - s.t)) : 0;
+    var dcLab = mor ? 'moratorium · ' + morLeft + ' mo' : q >= 2 ? 'two sites under way' : '+' + fmtN(S.dcBatch(s)) + ' for ' + fm(c);
+    var dockLab = mor ? 'moratorium' : q >= 2 ? '2 under way' : dcLab;
+    setBuy($('dc'), $('dcc'), q >= 2 || mor ? Infinity : c, dcLab);
     var dockDc = document.querySelector('#dock [data-act=dc]');
-    setBuy(dockDc, $('dcc2'), q >= 2 ? Infinity : c, dockLab);
+    setBuy(dockDc, $('dcc2'), q >= 2 || mor ? Infinity : c, dockLab);
     if (dockDc) { dockDc.hidden = false; }
     if ($('dock')) $('dock').classList.add('has-dc');
     var nx = s.dcQ.length ? Math.ceil(Math.min.apply(null, s.dcQ.map(function (d) { return d.at; })) - s.t) : null;
@@ -1581,6 +1612,7 @@ function renderLab() {
     if (sites.building) siteTx += ' · ' + sites.building + ' under construction';
     if ($('dcsites')) $('dcsites').textContent = siteTx;
     $('pwnote').textContent = (nx != null ? '+' + fmtN(pend) + ' building, next site online in ' + nx + ' mo. ' : '') + ({ gas: 'Gas turbines: quick to build, dearer to run.', nuclear: 'Nuclear deal: slow to build, cheap to run.', abroad: 'Sites abroad: cheap power, weaker security.' }[s.energy] || 'Each site takes about ' + S.dcMonths(s) + ' months.');
+    renderSiting(sites, nx);
   } else { $('power').style.display = 'none'; var dockDc0 = document.querySelector('#dock [data-act=dc]'); if (dockDc0) dockDc0.hidden = true; if ($('dock')) $('dock').classList.remove('has-dc'); }
   var a = Math.round(s.alloc * 100); if (+$('alloc').value !== a && document.activeElement !== $('alloc')) $('alloc').value = a;
   $('ac').textContent = a + '%'; $('as').textContent = (100 - a) + '%';
@@ -1599,14 +1631,73 @@ function renderLab() {
   var dl = S.deployLevel(s);
   [].forEach.call($('deploy').children, function (b) { b.classList.toggle('on', +b.dataset.d === s.deploy); b.disabled = s.forcedCautious > 0; });
   // deplnote is set in renderDeployCompare so the figures stay consistent with the cards.
-  $('polnote').textContent = s.L >= 3 ? 'Binding rules slow everyone domestic, you included. They also make a treaty possible.' : 'Opens up as the field grows.';
+  $('polnote').textContent = s.L >= 3 ? (S.polTarget(s) ? 'Backing rules adds 30 support to the measure above; lobbying takes 40 away. Rules slow everyone domestic, you included, and make a treaty possible.' : 'Binding rules slow everyone domestic, you included. They also make a treaty possible.') : 'Opens up as the field grows.';
   var lc = 0.5 * S.E(s.L), lok = s.L >= 4 && (s.flags.lobbyAt == null || s.t - s.flags.lobbyAt >= 12);
   $('lobby').style.display = s.L >= 4 ? '' : 'none'; $('lobby').disabled = !lok || s.money < lc || !!s.ended;
   $('lobby').textContent = lok ? 'Lobby against rules (' + fm(lc) + ')' : 'Lobby again in ' + Math.ceil(12 - (s.t - s.flags.lobbyAt)) + ' mo';
   var ac = 0.3 * S.E(s.L), aok = s.L >= 3 && (s.flags.advAt == null || s.t - s.flags.advAt >= 12);
   $('advocate').style.display = s.L >= 3 ? '' : 'none'; $('advocate').disabled = !aok || s.money < ac || !!s.ended;
   $('advocate').textContent = aok ? 'Back binding rules (' + fm(ac) + ')' : 'Advocate again in ' + Math.ceil(12 - (s.t - s.flags.advAt)) + ' mo';
+  renderPolicyBoard();
 }
+// ---- v21: siting and local acceptance, inside the Power lever
+function renderSiting(sites, nx) {
+  var seg = $('siting'); if (!seg) return;
+  var cur = s.siting || 'rural', mor = S.moratorium(s);
+  [].forEach.call(seg.querySelectorAll('[data-site]'), function (b) {
+    var on = b.dataset.site === cur, m = S.SITING[b.dataset.site];
+    if (b.classList.contains('on') !== on) b.classList.toggle('on', on);
+    if (b.getAttribute('aria-checked') !== String(on)) b.setAttribute('aria-checked', String(on));
+    var ti = on ? 0 : -1; if (b.tabIndex !== ti) b.tabIndex = ti;
+    var sv = s.siting; s.siting = m.id; var mo = S.dcMonths(s), cst = S.dcCost(s); s.siting = sv;
+    var tt = m.name + ': about ' + mo + ' months, ' + fm(cst) + ' a site. ' + m.note; if (b.title !== tt) b.title = tt;
+    b.disabled = !!s.ended;
+  });
+  var acc = S.localAcceptance(s), lv = $('localv'), ls = $('localsub'), meta = $('localacc');
+  setText(lv, 'Local ' + acc);
+  setText(ls, mor ? 'moratorium · ' + Math.max(1, Math.ceil(s.flags.moratUntil - s.t)) + ' mo' : sites.owned + (sites.owned === 1 ? ' site' : ' sites') + ' · ' + S.dcMonths(s) + ' mo');
+  if (ls) { var lt = sites.building ? sites.building + ' building now. ' : ''; lt += 'New sites take about ' + S.dcMonths(s) + ' months here.'; if (ls.title !== lt) ls.title = lt; }
+  if (meta) { var bad = mor || (s.local || 0) >= S.HEAR_AT; meta.classList.toggle('warn', bad && !mor); meta.classList.toggle('bad', !!mor); setText($('localsr'), '. Local acceptance, out of 100' + (mor ? ', with a moratorium on new sites' : '') + '. About local acceptance'); }
+}
+function setSiting(id) { if (S.setSiting(s, id)) { snd.click(); renderAll(); } }
+if ($('siting')) {
+  $('siting').addEventListener('click', function (e) { var b = e.target.closest('[data-site]'); if (b && !b.disabled) setSiting(b.dataset.site); });
+  $('siting').addEventListener('keydown', function (e) {
+    var k = e.key, ord = S.SITING_ORDER, i = ord.indexOf(s.siting || 'rural'), j = -1;
+    if (k === 'ArrowRight' || k === 'ArrowDown') j = (i + 1) % ord.length; else if (k === 'ArrowLeft' || k === 'ArrowUp') j = (i + ord.length - 1) % ord.length; else if (k === 'Home') j = 0; else if (k === 'End') j = ord.length - 1;
+    if (j < 0) return; e.preventDefault(); setSiting(ord[j]); var nb = $('siting').querySelector('[data-site="' + ord[j] + '"]'); if (nb) nb.focus();
+  });
+}
+// ---- v21: policy board of named measures, inside the Policy tab
+var PM_ST = { later: 'Not yet', proposed: 'Proposed', committee: 'In committee', enacted: 'Enacted', stalled: 'Stalled' };
+function renderPolicyBoard() {
+  var box = $('polboard'); if (!box) return;
+  var ms = S.measures(s), live = ms.filter(function (m) { return m.st !== 'later'; });
+  var show = s.L >= 3 && live.length > 0; if (box.hidden !== !show) box.hidden = !show;
+  if (!show) return;
+  var tg = S.polTarget(s), m = tg ? S.MBY[tg] : null, cur = tg ? ms.filter(function (x) { return x.id === tg; })[0] : null;
+  var h = '';
+  if (cur) {
+    var trend = cur.rate > 0.05 ? 'gaining ' + cur.rate.toFixed(1) + '/mo' : cur.rate < -0.05 ? 'losing ' + (-cur.rate).toFixed(1) + '/mo' : 'holding';
+    h = '<div class="pm-name">' + esc(m.name) + '</div>' +
+      '<div class="pm-bar" role="img" aria-label="Support ' + cur.p + ' of 100, ' + trend + '"><b style="width:' + cur.p + '%"></b><i style="left:' + S.POL_COMMITTEE + '%"></i></div>' +
+      '<div class="pm-meta num">' + cur.p + '/100 · ' + trend + ' · passes with regulation above ' + m.need + '</div>' +
+      '<p class="pm-fx">If enacted: ' + esc(m.fx) + '</p>' +
+      '<p class="pm-who"><span>For: ' + esc(m.pro) + '.</span> <span>Against: ' + esc(m.con) + '.</span></p>';
+  } else h = '';
+  setText($('pm-k'), cur ? 'Next push' : 'All in play enacted');
+  var pst = $('pm-st'); if (pst) { var stc = 'pm-st' + (cur ? ' st-' + cur.st : ''); if (pst.className !== stc) pst.className = stc; setText(pst, cur ? PM_ST[cur.st] : ''); pst.hidden = !cur; }
+  var cb = $('pm-cur'); if (cb && cb._h !== h) { cb._h = h; cb.innerHTML = h; }
+  var n = S.polCount(s);
+  setText($('pm-sum'), n + ' of ' + live.length + ' enacted');
+  var lh = ms.map(function (x) {
+    var dis = x.st === 'later' || x.st === 'enacted' || !!s.ended;
+    return '<li><button type="button" class="pm-row' + (x.focus ? ' on' : '') + '" data-pm="' + x.id + '" aria-pressed="' + (x.focus ? 'true' : 'false') + '"' + (dis ? ' disabled' : '') + '><span class="pm-rn">' + esc(x.name) + '</span><span class="pm-st st-' + x.st + '">' + (x.st === 'later' ? 'From ' + x.minF : PM_ST[x.st]) + '</span></button></li>';
+  }).join('');
+  var ul = $('pm-list'); if (ul && ul._h !== lh) { var had = document.activeElement && ul.contains(document.activeElement) ? document.activeElement.dataset.pm : null; ul._h = lh; ul.innerHTML = lh; if (had) { var fb = ul.querySelector('[data-pm="' + had + '"]'); if (fb && !fb.disabled) fb.focus(); } }
+}
+if ($('pm-list')) $('pm-list').addEventListener('click', function (e) { var b = e.target.closest('[data-pm]'); if (b && !b.disabled && S.setPolicyFocus(s, b.dataset.pm)) { snd.click(); renderAll(); } });
+if ($('pm-all')) $('pm-all').addEventListener('toggle', function () { ui.pmOpen = $('pm-all').open; });
 var lastMult = '';
 function renderMults() {
   var cp = S.capParts(s), sp = S.safeParts(s), am = S.aiMult(s);
@@ -1823,7 +1914,7 @@ function renderInbox(force) {
     var h = '';
     s.inbox.forEach(function (x) {
       var e = S.EBY[x.id], ready = now - ui.inboxSeen[x.k] >= CLICK_DELAY;
-      h += '<div class="dec' + (ready ? '' : ' wait') + (now - ui.inboxSeen[x.k] < 2400 ? ' fresh' : '') + '" data-id="' + x.id + '" data-k="' + x.k + '"><div class="kick"><span class="yc">Your call</span><span class="due num"></span></div><div class="bar"><b style="background:var(--warn)"></b></div><h3>' + esc(e.title) + '</h3><p>' + esc(x.txt) + '</p>';
+      h += '<div class="dec' + (ready ? '' : ' wait') + (now - ui.inboxSeen[x.k] < 2400 ? ' fresh' : '') + '" data-id="' + x.id + '" data-k="' + x.k + '"><div class="kick"><span class="yc">Your call</span><span class="due num"></span></div><div class="bar"><b style="background:var(--warn)"></b></div><h3>' + esc(x.title || e.title) + '</h3><p>' + esc(x.txt) + '</p>';
       e.opts.forEach(function (o, i) { var c = o.cost ? o.cost(s) : 0, def = i === (e.def != null ? e.def : 0); h += '<button class="opt' + (def ? ' def' : '') + '" data-opt="' + i + '"><b>' + esc(o.label) + '<em>' + (c ? fm(c) : '') + (def ? (c ? ' · ' : '') + 'board default' : '') + '</em></b><span>' + esc(o.note) + '</span></button>'; });
       h += '</div>';
     });
@@ -2284,7 +2375,7 @@ function pal() {
   var cs = getComputedStyle(document.documentElement);
   function v(n, d) { var x = cs.getPropertyValue(n).trim(); return x || d; }
   PAL = { cap: v('--cap', '#8cb2ff'), safe: v('--safe', '#5fd3a6'), ctrl: v('--ctrl', '#eaa6c6'), riv: v('--riv', '#d4a15f'), bad: v('--bad', '#ec6f68'), warn: v('--warn', '#e7bf5f'), sec: v('--sec', '#b49cff'),
-    ink: v('--ink', '#e9eef3'), mute: v('--mute', '#a9b4bf'), dim: v('--dim', '#7d8893'), line: v('--line', '#1b222b'), panel: v('--panel', '#0f1318') };
+    int: v('--int', '#7fd8e8'), ink: v('--ink', '#e9eef3'), mute: v('--mute', '#a9b4bf'), dim: v('--dim', '#7d8893'), line: v('--line', '#1b222b'), panel: v('--panel', '#0f1318') };
   return PAL;
 }
 function rgba(hex, a) { hex = hex.replace('#', ''); if (hex.length === 3) hex = hex.split('').map(function (c) { return c + c; }).join(''); var n = parseInt(hex, 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
@@ -2447,6 +2538,15 @@ function drawChart0(cv, final, snap) {
     pill('Control lost', lsx + 5, pillY, P.bad); pillY += 22;
   }
   if (s.stats.treatyAt != null) pill('Treaty cap', X(s.stats.treatyAt) + 5, Math.max(pillY, pad.t + 10), P.safe);
+  // v21: outside interventions (enacted measures, hearings, moratoria, treaty milestones): a faint rule up the plot and a mark on the axis
+  var ints = (s.stats.ints || []), intXs = [];
+  ints.forEach(function (it) {
+    if (it.t < tMin - 0.5) return;
+    var x = Math.round(X(it.t)) + 0.5; intXs.push(x);
+    g.strokeStyle = rgba(P.int, 0.22); g.setLineDash([1, 4]); g.lineWidth = 1; g.beginPath(); g.moveTo(x, pad.t + 4); g.lineTo(x, yb - 12); g.stroke(); g.setLineDash([]);
+    g.fillStyle = P.int; g.beginPath(); g.moveTo(x, yb - 15); g.lineTo(x + 3.5, yb - 9); g.lineTo(x - 3.5, yb - 9); g.closePath(); g.fill();
+  });
+  if (cv._info) { cv._info.ints = intXs.length; cv._info.intXs = intXs; }
   // decisions, as a quiet rug along the axis
   g.fillStyle = rgba(P.riv, 0.7);
   s.stats.decisions.forEach(function (d) { var x = X(d.t), y = yb - 4; g.beginPath(); g.moveTo(x, y - 2.5); g.lineTo(x + 2.5, y); g.lineTo(x, y + 2.5); g.lineTo(x - 2.5, y); g.closePath(); g.fill(); });
@@ -2488,10 +2588,13 @@ function drawReadout(g, cv, P) {
   if (best.C != null) rows.push(['Control', best.C.toFixed(2), P.ctrl]);
   if (best.r && best.r.length) { var mi = 0; best.r.forEach(function (v, i) { if (v > best.r[mi]) mi = i; }); rows.push([(s.rivals[mi] ? s.rivals[mi].name.split(' ')[0] : 'Rival'), best.r[mi].toFixed(2), P.riv]); }
   var dec = s.stats.decisions.filter(function (d) { return Math.abs(d.t - best.m) <= 1.2; })[0];
+  var itv = (s.stats.ints || []).filter(function (d) { return Math.abs(d.t - best.m) <= 1.2; })[0];
+  cv._readInt = itv ? itv.title : null;
   var title = S.dateStr(best.m);
   g.font = '500 11.5px ' + FONT_UI;
   var bw = 168; if (dec) { g.font = '11px ' + FONT_UI; bw = Math.max(bw, Math.min(260, g.measureText(dec.title).width + 24)); }
-  var bh = 28 + rows.length * 17 + (dec ? 20 : 0);
+  if (itv) { g.font = '11px ' + FONT_UI; bw = Math.max(bw, Math.min(260, g.measureText(itv.title).width + 24)); }
+  var bh = 28 + rows.length * 17 + (dec ? 20 : 0) + (itv ? 20 : 0);
   var bx = px + 12; if (bx + bw > G.w - 6) bx = px - 12 - bw; bx = Math.max(6, bx);
   var by = G.pad.t + 4;
   g.save(); g.shadowColor = 'rgba(0,0,0,0.45)'; g.shadowBlur = 18; g.shadowOffsetY = 6;
@@ -2506,6 +2609,7 @@ function drawReadout(g, cv, P) {
     g.font = '500 11.5px ' + FONT_NUM; g.fillStyle = P.ink; g.textAlign = 'right'; g.fillText(rw[1], bx + bw - 12, yy); g.textAlign = 'left';
   });
   if (dec) { g.font = '11px ' + FONT_UI; g.fillStyle = P.riv; var yy2 = by + 34 + rows.length * 17 + 4; var tt = dec.title; while (g.measureText(tt).width > bw - 24 && tt.length > 4) tt = tt.slice(0, -2); g.fillText(tt === dec.title ? tt : tt + '…', bx + 12, yy2); }
+  if (itv) { g.font = '11px ' + FONT_UI; g.fillStyle = P.int; var yy3 = by + 34 + rows.length * 17 + 4 + (dec ? 20 : 0); var ti = itv.title; while (g.measureText(ti).width > bw - 24 && ti.length > 4) ti = ti.slice(0, -2); g.fillText(ti === itv.title ? ti : ti + '…', bx + 12, yy3); }
 }
 function bindChartHover(cv, final) {
   if (!cv || cv._hoverBound) return; cv._hoverBound = true;
@@ -2587,7 +2691,7 @@ function renderLvSwitch() {
   if (box.dataset.sw !== cur) box.dataset.sw = cur;
   var off = !!ui.lvswOff; if (box.hasAttribute('data-off') !== off) { if (off) box.setAttribute('data-off', ''); else box.removeAttribute('data-off'); }
   var dep = ['Cautious', 'Standard', 'Aggressive'][s.deploy] || '';
-  var vals = { deploy: dep, policy: s.L >= 3 ? 'rules ' + Math.round(s.Reg || 0) : 'later', treaty: s.treaty ? 'in force' : s.summitAt != null ? 'summit set' : 'open' };
+  var vals = { deploy: dep, policy: s.L >= 3 ? (S.polCount(s) ? S.polCount(s) + ' enacted' : 'rules ' + Math.round(s.Reg || 0)) : 'later', treaty: s.treaty ? 'in force' : s.summitAt != null ? 'summit set' : 'open' };
   ['deploy', 'policy', 'treaty'].forEach(function (k) {
     var b = $('sw-' + k); if (!b) return;
     var av = swAvail(k), on = k === cur && !off;

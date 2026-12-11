@@ -1962,6 +1962,68 @@ p#rsi { margin-bottom:0; }
   #tbody .to-kick > span { flex:1 1 0; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #p-lab > #net span { display:none; }
 }
+/* ==== v21: siting, local acceptance, named measures, interventions, civic note ==== */
+:root { --int:#7fd8e8; }
+#legend i.int { width:0; height:0; background:none; border-left:4px solid transparent; border-right:4px solid transparent; border-bottom:7px solid var(--int); margin-right:6px; vertical-align:1px; }
+#legend #lg-int-i { margin:-4px 0 -4px -10px; }
+.site-row { display:flex; align-items:center; gap:6px; margin-top:6px; min-width:0; width:100%; box-sizing:border-box; }
+.site-seg { flex:none; }
+.site-seg button { font-family:var(--f-ui, Inter, system-ui, sans-serif) !important; font-size:12px; padding:0 8px; letter-spacing:0; }
+.site-seg button:focus-visible { outline:2px solid #9ec0ff; outline-offset:-2px; }
+.site-meta { position:relative; flex:1 1 auto; min-width:0; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:0; padding:0 2px; border:0; background:none; color:var(--mute); font:inherit; font-size:12px; line-height:1.3; text-align:left; cursor:help; }
+.site-meta > span { max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.site-meta #localv { color:var(--ink); font-weight:600; font-size:12.5px; }
+.site-meta.warn #localv { color:var(--warn); }
+.site-meta.bad #localv, .site-meta.bad #localsub { color:var(--bad); }
+.site-meta:hover #localv { text-decoration:underline; text-decoration-color:#4a5866; }
+.site-meta:focus-visible { outline:2px solid var(--cap); outline-offset:1px; border-radius:4px; }
+.site-row > .info { flex:none; }
+#polboard { margin:2px 0 8px; }
+#polboard[hidden] { display:none; }
+.pm-cur { border:1px solid var(--line2); border-radius:9px; background:#0f1419; padding:8px 10px 8px; }
+.pm-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.pm-k { font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--mute); }
+.pm-st { flex:none; font-size:11px; line-height:17px; padding:0 7px; border-radius:99px; border:1px solid var(--line2); color:var(--mute); white-space:nowrap; }
+.pm-st.st-proposed { color:#c5d0da; }
+.pm-st.st-committee { color:#f0cf8e; border-color:#5a4a2c; }
+.pm-st.st-enacted { color:#a9e8cf; border-color:#2c5446; }
+.pm-st.st-stalled { color:#f0a5a2; border-color:#5a3332; }
+.pm-st.st-later { color:var(--dim); }
+.pm-name { font-size:13.5px; color:var(--ink); font-weight:600; margin-top:4px; }
+.pm-bar { position:relative; height:4px; background:#1c242d; border-radius:2px; margin:6px 0 4px; }
+.pm-bar b { position:absolute; left:0; top:0; bottom:0; background:var(--int); border-radius:2px; }
+.pm-bar i { position:absolute; top:-2px; bottom:-2px; width:1px; background:#5b6976; }
+.pm-meta { font-size:12px; color:var(--mute); }
+.pm-fx, .pm-who { margin:4px 0 0; font-size:12.5px; color:var(--mute); line-height:1.4; }
+.pm-who span { white-space:normal; }
+#pm-all { margin-top:6px; }
+#pm-all > summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:8px; min-height:32px; font-size:12.5px; color:#c5d0da; }
+#pm-all > summary::-webkit-details-marker { display:none; }
+#pm-all > summary .pm-sum { color:var(--mute); font-size:12px; }
+#pm-all > summary .fold-cue { margin-left:auto; }
+.pm-head .info { margin:-6px auto -6px -4px; }
+.pm-list { list-style:none; margin:2px 0 0; padding:0; display:flex; flex-direction:column; gap:3px; }
+.pm-row { width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:32px; padding:4px 8px; border:1px solid var(--line); border-radius:7px; background:none; color:#c5d0da; font:inherit; font-size:12.5px; text-align:left; cursor:pointer; }
+.pm-row .pm-rn { min-width:0; }
+.pm-row:hover:not(:disabled) { border-color:#3e4c5a; color:var(--ink); }
+.pm-row.on { border-color:#4a6a88; background:#1b2530; color:var(--ink); }
+.pm-row:disabled { cursor:default; opacity:1; color:var(--mute); }
+.pm-row:focus-visible { outline:2px solid #9ec0ff; outline-offset:1px; }
+.civic { margin:16px 0 10px; padding:12px 14px; border:1px solid var(--line2); border-radius:10px; background:#0f1419; }
+.civic h4 { margin:0 0 6px; font-weight:600; }
+.civic p { margin:0 0 8px; color:#c5d0da; font-size:13.5px; line-height:1.5; }
+.civic ul { margin:0 0 8px; padding-left:18px; }
+.civic li { margin:3px 0; color:var(--mute); font-size:13px; line-height:1.45; }
+.civic li b { color:var(--ink); font-weight:600; }
+.civic p.sub { margin:0; font-size:12.5px; }
+@media (pointer:coarse) {
+  .site-seg button { min-height:44px !important; }
+  .site-meta { min-height:44px; }
+  .pm-row, #pm-all > summary { min-height:44px; }
+}
+/* locked desktop and phones: the site row replaces the sites line, so Power stays the same height */
+@media (min-width:1200px) and (min-height:650px) { #power #dcsites, #power #pwnote { display:none !important; } .site-row { margin-top:5px; gap:4px; } .site-seg button { height:24px; padding:0 6px; } .site-meta #localsub { font-size:11.5px; letter-spacing:-0.01em; } #power #pw { position:relative; } #power #pw .pw-u { position:absolute !important; width:1px; height:1px; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; } }
+@media (max-width:760px) { #power #dcsites, #power #pwnote { display:none !important; } .pm-k, .pm-st { font-size:12px; } }
 </style>
 </head>
 <body data-tab="lab">
@@ -2035,6 +2097,11 @@ p#rsi { margin-bottom:0; }
         <div class="row"><div class="lv-k"><h3 class="lv-h"><span>Power</span><button type="button" class="info" data-term="power" aria-label="About power and datacenters"></button></h3><div class="num" id="pw"></div></div>
         <button class="buy" id="dc"><span>Build datacenter</span><small class="num" id="dcc"></small></button></div>
         <div class="bar" id="pwbar"><b></b><i></i></div>
+        <div class="site-row" id="siterow">
+          <div class="seg site-seg" id="siting" role="radiogroup" aria-label="Where to build the next datacenter"><button type="button" role="radio" data-site="corridor" aria-checked="false" tabindex="-1">Suburban</button><button type="button" role="radio" data-site="rural" aria-checked="true" class="on">Rural</button><button type="button" role="radio" data-site="colo" aria-checked="false" tabindex="-1">Clean</button></div>
+          <button type="button" class="site-meta" id="localacc" data-term="localacc"><span class="num" id="localv">Local 100</span><span id="localsub"></span><span class="sr-only" id="localsr">. Local acceptance, out of 100. About local acceptance</span></button>
+          <button type="button" class="info" data-term="siting" aria-label="About where to build"></button>
+        </div>
         <div class="sub" id="dcsites"></div>
         <div class="sub" id="pwnote"></div>
       </div>
@@ -2061,6 +2128,10 @@ p#rsi { margin-bottom:0; }
         </div>
         <div class="lv-group" id="lv-policy" role="tabpanel" aria-labelledby="sw-policy">
           <h3 class="lv-h"><span>Policy</span><button type="button" class="info" data-term="policy" aria-label="About policy"></button></h3>
+          <div id="polboard" hidden>
+            <div class="pm-cur" id="pm-box"><div class="pm-head"><span class="pm-k" id="pm-k">Next push</span><button type="button" class="info" data-term="measures" aria-label="About named measures"></button><span class="pm-st" id="pm-st"></span></div><div id="pm-cur"></div></div>
+            <details id="pm-all"><summary><span class="pm-sk">All measures</span><span class="pm-sum num" id="pm-sum"></span><span class="fold-cue" aria-hidden="true"><i class="chev"></i></span></summary><ul class="pm-list" id="pm-list"></ul></details>
+          </div>
           <div class="sub" id="polnote"></div><div class="ctl"><button class="tb" id="advocate" style="display:none">Back binding rules</button><button class="tb" id="lobby" style="display:none">Lobby against rules</button></div>
         </div>
         <div class="lv-group" id="lv-treaty" role="tabpanel" aria-labelledby="sw-treaty" hidden>
@@ -2103,7 +2174,7 @@ p#rsi { margin-bottom:0; }
     <div class="panel watch" id="p-chart" data-sec="world">
       <h2>Capability, alignment, and control<span class="mode watch" aria-hidden="true">Watch</span><button type="button" class="info" data-term="chart" aria-label="About the chart"></button></h2>
       <div id="chartbox"><canvas id="chart"></canvas></div>
-      <div id="legend"><span><i style="background:var(--cap)"></i>Capability</span><span><i style="background:var(--safe)"></i>Alignment</span><span><i style="background:var(--ctrl)"></i>Control</span><span><i class="band"></i>Test uncertainty</span><span><i class="lim"></i>Limit</span><span><i class="zone"></i>Over the limit</span><span><i style="background:var(--riv);opacity:.6"></i>Rivals</span><span><i class="dmd"></i>Your decisions</span></div>
+      <div id="legend"><span><i style="background:var(--cap)"></i>Capability</span><span><i style="background:var(--safe)"></i>Alignment</span><span><i style="background:var(--ctrl)"></i>Control</span><span><i class="band"></i>Test uncertainty</span><span><i class="lim"></i>Limit</span><span><i class="zone"></i>Over the limit</span><span><i style="background:var(--riv);opacity:.6"></i>Rivals</span><span><i class="dmd"></i>Your decisions</span><span id="lg-int"><i class="int"></i>Interventions</span><button type="button" class="info" id="lg-int-i" data-term="interventions" aria-label="About outside interventions"></button></div>
       <div id="chartcap"></div>
     </div>
     <div id="world" data-sec="world" data-wt="tiles">

@@ -1,3 +1,36 @@
+# Takeoff — notes (v21)
+
+Interventions. Phase 2 of Andrew's Dec 9 roadmap, built on v20. The race is no longer only between labs: neighbors, councils, regulators and treaties push back, and the game shows where. Backup of v20 is `airace-v20-backup`. `sim.js`, `game.js`, `index.html` and `tests/baseline.json` changed. All 220 v20 ids are kept; the 16 new ids belong to the siting row, the policy board and the Interventions legend entry. The v20 viewport lock, Your lab at the top-left, the deduped desktop Cash and the single phone tab bar are unchanged. None of the new mechanics draws from the seeded random generator, so runs stay deterministic.
+
+- **Siting, in the Power lever.** A row under the power bar with Suburban, Rural and Clean. Suburban corridor: about a third faster to build, 10% cheaper, 12 local friction a site. Rural: the standard build, 7 friction. Clean power, co-located: half again as slow, 30% dearer, 2 friction. Sites abroad add half the friction.
+- **Local acceptance.** 100 minus local friction, shown beside the siting choice. Friction recovers about a point a month. Above 30 friction, sentiment drifts down and regulation up. At 35 a local hearing arrives; at 70 local officials pause new permits for 8 months and sites under way slip 3 months. While a moratorium holds, Build datacenter is off. This replaces the old rule that datacenters never moved sentiment or regulation.
+- **Local hearing.** One of three, by place: County zoning hearing (suburban), Water and annexation vote (rural), Grid connection review (clean co-located or abroad). Options: negotiate a scaled-back permit (local friction −18, sites slip 3 months), concede with closed-loop cooling and a community fund (costs 0.3 of a site, friction −30, sentiment +2, later sites add 30% less friction), or push through with state preemption (costs 0.2 of capability-scaled earnings, friction +12, sentiment −3, and can trigger a moratorium).
+- **Policy board, in the Policy tab.** Five named measures with live status (proposed, in committee at 35 support, enacted at 100, or stalled): compute reporting threshold, grid and water siting standards, mandatory pre-deployment safety evals, incident disclosure and whistleblower protections, frontier training cap. The card shows support, trend, the regulation level at which a measure passes, what it does, and who is for and against. Back binding rules adds 30 support to the measure in focus; lobby takes 40 away. Both buttons work as before. The full list sits in a collapsed "All measures" drawer so the desktop stays on one screen.
+- **Outside interventions on the chart.** Enacted measures, hearings, moratoria, summits, treaties and collapses each leave a small cyan mark on the time axis with a faint dotted rule. The legend gains "Interventions", and the hover or tap readout names the one nearest the pointer.
+- **Where you have a say.** A short, nonpartisan section at the end of the debrief: local hearings, public comment periods, representatives, schools and workplaces, voting. It names no party and no bill, and counts the outside interventions in that run. How this model works lists the siting cases below with sources.
+
+## Real cases behind the siting mechanics
+
+- **Prince William County, Virginia (Digital Gateway).** December 2023: the county board rezoned about 2,100 acres beside Manassas National Battlefield Park for up to 37 data center buildings, 4–3, after a meeting of about 27 hours. August 2025: a circuit judge voided the rezoning over public-notice defects; the Court of Appeals affirmed on March 31, 2026, and the county declined to appeal on April 14, 2026. QTS withdrew on July 2, 2026. Virginia Business, Jul 2026: https://virginiabusiness.com/prince-william-digital-gateway-data-center-project-officially-dies/
+- **Chandler, Arizona.** Ordinance 5033, adopted unanimously in December 2022 and in effect from January 2023: data centers only in planned-development zoning, with a noise baseline study, noise no louder than that baseline, five years of annual noise studies, limits on generator testing and neighborhood meetings. City of Chandler: https://www.chandleraz.gov/news-center/chandlers-data-center-ordinance-now-effect
+- **Tucson and Pima County, Arizona (Project Blue).** June 2025: the county agreed to sell 290 acres, 3–2. August 6, 2025: the Tucson council voted 7–0 to end annexation and development-agreement talks, and to draft rules for large water users and data center zoning. Tucson Sentinel, Aug 2025: https://www.tucsonsentinel.com/local/report/080625_project_blue/
+- **Zeewolde, the Netherlands (Meta).** The town approved zoning for a 200 MW campus on farmland in December 2021. The Senate passed a motion in March 2022 and Meta paused; the government declined to sell the land, and Meta cancelled in July 2022. The government had paused new hyperscale data centers in February 2022. DCD, Jul 2022: https://www.datacenterdynamics.com/en/news/facebook-parent-meta-officially-kills-zeewolde-data-center-after-pushback-in-the-netherlands/
+- **Ireland.** Data centers used 21% of metered electricity in 2023 and 23% in 2025 (CSO: https://www.cso.ie/en/releasesandpublications/ep/p-dcmec/datacentresmeteredelectricityconsumption2025/data/). EirGrid has treated the Dublin area as constrained for new data center connections since 2022 (https://cms.eirgrid.ie/sites/default/files/publications/Data-Centre-Constrained-Area-Overview-May-2026.pdf). Since December 2025 new sites must bring matching generation or storage.
+
+## Odds, good endings (flourish + treaty)
+
+| Strategy | v20 seeds 1–40 | v21 seeds 1–40 | v20 seeds 1000–1039 | v21 seeds 1000–1039 | Band |
+|---|---|---|---|---|---|
+| race | 0% | 0% | 0% | 0% | 0% |
+| safety | 30% | 25% | 30% | 28% | 20–40% |
+| treaty | 33% | 38% | 40% | 45% | 30–50% |
+| balanced | 10% | 13% | 8% | 8% | — |
+| steady | 5% | 10% | 3% | 3% | — |
+| random | 30% | 35% | 30% | 40% | — |
+| idle | 3% | 8% | 3% | 0% | — |
+
+Tuning: compute reporting first slowed rival labs, which pulled treaty down to 28% on seeds 1–40; it now adds 5 points to treaty odds and 2 to long-run regulation instead. Local friction first pulled sentiment down from 25; the v20 check's late state (seed 1002, balanced) then ended in misuse before takeoff, so the effect now starts above 30 friction. All 13 endings are reachable and deterministic (`reach-v21.js`).
+
 # Takeoff — notes (v20)
 
 Fit the screen. Andrew, Dec 10: the game should sit inside the viewport instead of asking the player to scroll, especially on desktop, and it should be easier to find what you need. Backup is `airace-v19-final-backup`. `sim.js` is byte-identical to v18.3 and the odds are unchanged; only `index.html` and `game.js` changed. No ids were removed; the new ones are for the lever switcher, the World tabs and the counts.
